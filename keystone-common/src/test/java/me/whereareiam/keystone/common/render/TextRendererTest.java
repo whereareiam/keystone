@@ -6,6 +6,7 @@ import me.whereareiam.keystone.common.MessengerOptions;
 import me.whereareiam.keystone.common.fixture.TestFormat;
 import me.whereareiam.keystone.common.fixture.TestRecipient;
 import me.whereareiam.keystone.common.fixture.TestSemantica;
+import me.whereareiam.semantica.Authority;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
 import me.whereareiam.semantica.Value;
@@ -39,6 +40,22 @@ class TextRendererTest {
 		List<Component> rendered = renderer().render(Content.of("{@greeting}"), Map.of("player", Value.text("all")), List.of(german, english));
 
 		assertEquals(List.of("Hallo, all!", "Hello, all!"), rendered.stream().map(TextRendererTest::plain).toList());
+	}
+
+	@Test
+	void aNetworksTextWinsAndThePluginsOwnIsTheFallback() {
+		Authority network = (message, locale) -> message.getKey().equals("greeting") && locale.equals(Locale.GERMAN)
+				? Value.text("Willkommen im Netzwerk") : null;
+		TextRenderer renderer = new TextRenderer(MessengerOptions.builder()
+				.semantica(TestSemantica.create(network))
+				.format(format)
+				.policy(TagPolicy.defaults())
+				.fallback(Locale.ENGLISH)
+				.build());
+
+		List<Component> rendered = renderer.render(Content.of("[{@greeting}]"), Map.of("player", Value.text("all")), List.of(german, english));
+
+		assertEquals(List.of("[Willkommen im Netzwerk]", "[Hello, all!]"), rendered.stream().map(TextRendererTest::plain).toList());
 	}
 
 	@Test

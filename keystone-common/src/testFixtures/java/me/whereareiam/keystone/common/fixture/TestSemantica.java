@@ -2,6 +2,7 @@ package me.whereareiam.keystone.common.fixture;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import me.whereareiam.semantica.Authority;
 import me.whereareiam.semantica.catalog.Layer;
 import me.whereareiam.semantica.common.Semantica;
 import me.whereareiam.semantica.syntax.icu.IcuSyntax;
@@ -24,6 +25,16 @@ public final class TestSemantica {
 	public static final Locale GERMAN = Locale.GERMAN;
 
 	public static @NotNull Semantica create() {
+		return create(Authority.NONE);
+	}
+
+	/**
+	 * The same texts, with an authority asked before them, as a network's translations are.
+	 *
+	 * @param authority the authority
+	 * @return the Semantica
+	 */
+	public static @NotNull Semantica create(@NotNull Authority authority) {
 		MemorySource source = new MemorySource("test")
 				.put(Locale.ENGLISH, "greeting", "<gold>Hello, {player}!")
 				.put(GERMAN, "greeting", "<gold>Hallo, {player}!")
@@ -37,6 +48,7 @@ public final class TestSemantica {
 				.defaultLocale(Locale.ENGLISH)
 				.layer(Layer.of(source))
 				.watch(false)
+				.authority(authority)
 				.build();
 	}
 }

@@ -11,6 +11,7 @@ import me.whereareiam.keystone.common.render.AdventureFormat;
 import me.whereareiam.keystone.integration.papiproxybridge.PapiProxyBridgeIntegration;
 import me.whereareiam.keystone.platform.MessengerBuilder;
 import me.whereareiam.keystone.platform.format.AdventureV4Format;
+import me.whereareiam.semantica.Authority;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import net.kyori.adventure.platform.bungeecord.BungeeAudiences;
 import net.md_5.bungee.api.CommandSender;
@@ -71,6 +72,23 @@ public final class BungeeKeystone {
 	 */
 	public static @NotNull Markup markup(@NotNull TagPolicy policy) {
 		return new DefaultMarkup(new AdventureV4Format(), Objects.requireNonNull(policy, "policy"));
+	}
+
+	/**
+	 * Returns the authority of the server's Adventure {@code GlobalTranslator}, such as a network's translations plugin,
+	 * for the plugin's Semantica: the network's texts then win over the plugin's own, which stay the fallback.
+	 * <pre>{@code
+	 * Semantica semantica = Semantica.builder()
+	 *         .syntax(new IcuSyntax())
+	 *         .layer(Layer.of(ClasspathSource.of(MyMessages.class, configura), Layer.DEFAULTS))
+	 *         .authority(BungeeKeystone.authority())
+	 *         .build();
+	 * }</pre>
+	 *
+	 * @return Semantica's {@code AdventureAuthority} of the platform's Adventure
+	 */
+	public static @NotNull Authority authority() {
+		return new AdventureV4Format().authority();
 	}
 
 	private static BungeePlatform platform(Plugin plugin, BungeeAudiences audiences) {

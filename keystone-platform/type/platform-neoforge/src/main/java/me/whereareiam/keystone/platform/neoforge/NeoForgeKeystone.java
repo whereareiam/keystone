@@ -10,6 +10,7 @@ import me.whereareiam.keystone.common.markup.DefaultMarkup;
 import me.whereareiam.keystone.common.render.AdventureFormat;
 import me.whereareiam.keystone.platform.MessengerBuilder;
 import me.whereareiam.keystone.platform.format.AdventureV4Format;
+import me.whereareiam.semantica.Authority;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
 import net.minecraft.commands.CommandSourceStack;
@@ -77,6 +78,23 @@ public final class NeoForgeKeystone {
 	 */
 	public static @NotNull Markup markup(@NotNull TagPolicy policy) {
 		return new DefaultMarkup(new AdventureV4Format(), Objects.requireNonNull(policy, "policy"));
+	}
+
+	/**
+	 * Returns the authority of the server's Adventure {@code GlobalTranslator}, such as a network's translations plugin,
+	 * for the plugin's Semantica: the network's texts then win over the plugin's own, which stay the fallback.
+	 * <pre>{@code
+	 * Semantica semantica = Semantica.builder()
+	 *         .syntax(new IcuSyntax())
+	 *         .layer(Layer.of(ClasspathSource.of(MyMessages.class, configura), Layer.DEFAULTS))
+	 *         .authority(NeoForgeKeystone.authority())
+	 *         .build();
+	 * }</pre>
+	 *
+	 * @return Semantica's {@code AdventureAuthority} of the platform's Adventure
+	 */
+	public static @NotNull Authority authority() {
+		return new AdventureV4Format().authority();
 	}
 
 	private static NeoForgePlatform platform(Logger logger) {

@@ -1,5 +1,6 @@
 package me.whereareiam.keystone.common.render;
 
+import me.whereareiam.semantica.Authority;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import me.whereareiam.semantica.message.ResolvedMessage;
 import net.kyori.adventure.text.Component;
@@ -38,4 +39,12 @@ public interface AdventureFormat {
 	 * @return the component
 	 */
 	@NotNull Component read(@NotNull TagPolicy policy, @NotNull String text);
+
+	/**
+	 * Returns the authority of this Adventure's {@code GlobalTranslator}, such as a network's translations plugin, for
+	 * the plugin's Semantica: its texts then win over the plugin's own, which stay the fallback.
+	 *
+	 * @return Semantica's {@code AdventureAuthority} of this Adventure
+	 */
+	@NotNull Authority authority();
 }
