@@ -1,6 +1,7 @@
 package me.whereareiam.keystone.common.fixture;
 
 import me.whereareiam.keystone.common.render.AdventureFormat;
+import me.whereareiam.semantica.Authority;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import me.whereareiam.semantica.format.adventure.v5.AdventureRenderer;
 import me.whereareiam.semantica.format.adventure.v5.AdventureTags;
@@ -27,6 +28,11 @@ public class TestFormat implements AdventureFormat {
 	) {
 		Rendering rendering = Rendering.builder().text(text).tags(tags.toArray(TagResolver[]::new)).build();
 		return AdventureRenderer.of(policy).render(message, rendering);
+	}
+
+	@Override
+	public @NotNull Authority authority() {
+		return Authority.NONE;
 	}
 
 	@Override

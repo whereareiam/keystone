@@ -15,6 +15,7 @@ import me.whereareiam.keystone.integration.miniplaceholders.MiniPlaceholdersInte
 import me.whereareiam.keystone.integration.papiproxybridge.PapiProxyBridgeIntegration;
 import me.whereareiam.keystone.platform.MessengerBuilder;
 import me.whereareiam.keystone.platform.format.AdventureV5Format;
+import me.whereareiam.semantica.Authority;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
@@ -80,6 +81,23 @@ public final class VelocityKeystone {
 	 */
 	public static @NotNull Markup markup(@NotNull TagPolicy policy) {
 		return new DefaultMarkup(new AdventureV5Format(), Objects.requireNonNull(policy, "policy"));
+	}
+
+	/**
+	 * Returns the authority of the server's Adventure {@code GlobalTranslator}, such as a network's translations plugin,
+	 * for the plugin's Semantica: the network's texts then win over the plugin's own, which stay the fallback.
+	 * <pre>{@code
+	 * Semantica semantica = Semantica.builder()
+	 *         .syntax(new IcuSyntax())
+	 *         .layer(Layer.of(ClasspathSource.of(MyMessages.class, configura), Layer.DEFAULTS))
+	 *         .authority(VelocityKeystone.authority())
+	 *         .build();
+	 * }</pre>
+	 *
+	 * @return Semantica's {@code AdventureAuthority} of the platform's Adventure
+	 */
+	public static @NotNull Authority authority() {
+		return new AdventureV5Format().authority();
 	}
 
 	/**

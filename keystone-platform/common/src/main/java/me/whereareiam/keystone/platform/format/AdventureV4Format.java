@@ -1,7 +1,9 @@
 package me.whereareiam.keystone.platform.format;
 
 import me.whereareiam.keystone.common.render.AdventureFormat;
+import me.whereareiam.semantica.Authority;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
+import me.whereareiam.semantica.format.adventure.v4.AdventureAuthority;
 import me.whereareiam.semantica.format.adventure.v4.AdventureRenderer;
 import me.whereareiam.semantica.format.adventure.v4.AdventureTags;
 import me.whereareiam.semantica.format.adventure.v4.Rendering;
@@ -36,6 +38,11 @@ public final class AdventureV4Format implements AdventureFormat {
 				.build();
 
 		return renderers.computeIfAbsent(policy, AdventureRenderer::of).render(message, rendering);
+	}
+
+	@Override
+	public @NotNull Authority authority() {
+		return AdventureAuthority.global();
 	}
 
 	@Override

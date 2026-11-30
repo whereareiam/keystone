@@ -64,6 +64,25 @@ The player sees the text in their language: the language their client reports, t
 Semantica's default locale unless `languages(l -> l.fallback(...))` sets another. A text missing in one language is
 taken from the next. Values, such as a player's name, are never read as markup.
 
+### A network's texts first
+
+On a server whose network keeps its own translations, such as Intercept's (registered as Semantica's authority in
+Adventure's `GlobalTranslator`), give the plugin's Semantica the platform's authority. Every text, reference and
+nested text the network has is then the network's, in the player's language, and the plugin's own texts are the
+fallback for the rest:
+
+```java
+Semantica semantica = Semantica.builder()
+		.syntax(new IcuSyntax())
+		.layer(Layer.of(ClasspathSource.of(EconomyMessages.class, configura), Layer.DEFAULTS))
+		.authority(PaperKeystone.authority())
+		.build();
+```
+
+Each platform's entry class has one for its Adventure (`PaperKeystone`, `BukkitKeystone`, `VelocityKeystone`,
+`BungeeKeystone`, `NeoForgeKeystone`). A text the network answers keeps the player's text placeholders in the
+plugin's own words around it; the network's words are its own.
+
 The plugin chooses who receives a text; the messenger shows it to each of them:
 
 ```java
