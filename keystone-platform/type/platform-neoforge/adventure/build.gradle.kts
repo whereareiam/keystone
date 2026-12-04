@@ -32,6 +32,10 @@ dependencies {
         exclude(group = "com.google.code.gson")
     }
 
+    // Adventure 5's module requires org.jetbrains.annotations, which its published runtime dependencies leave out; a
+    // game layer without it cannot load Adventure.
+    runtimeOnly(libs.jetbrains.annotations)
+
     testImplementation(libs.mockito)
 }
 
