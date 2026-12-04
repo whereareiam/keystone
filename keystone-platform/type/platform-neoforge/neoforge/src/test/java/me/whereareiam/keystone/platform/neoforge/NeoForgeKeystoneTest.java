@@ -1,8 +1,7 @@
 package me.whereareiam.keystone.platform.neoforge;
 
 import me.whereareiam.keystone.Recipient;
-import net.kyori.adventure.platform.modcommon.AdventureCommandSourceStack;
-import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
+import me.whereareiam.keystone.platform.neoforge.adventure.GameAudiences;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
@@ -36,26 +35,23 @@ import static org.mockito.Mockito.when;
 
 class NeoForgeKeystoneTest {
 	private final MinecraftServer server = mock(MinecraftServer.class);
-	private final MinecraftServerAudiences audiences = mock(MinecraftServerAudiences.class);
+	private final GameAudiences audiences = new GameAudiences();
 	private final Logger logger = mock(Logger.class);
-	private final NeoForgePlatform platform = new NeoForgePlatform(() -> server, running -> audiences, logger);
+	private final NeoForgePlatform platform = new NeoForgePlatform(() -> server, audiences, logger);
 
 	@Test
-	void aPlayerHasTheirIdTheirClientsLanguageAndTheirAudience() {
+	void aPlayerHasTheirIdAndTheirClientsLanguage() {
 		UUID id = UUID.randomUUID();
 		ServerPlayer player = mock(ServerPlayer.class);
 		when(player.getUUID()).thenReturn(id);
 		when(player.clientInformation()).thenReturn(information("de_de"));
 		CommandSourceStack source = source(player, "Alice");
-		AdventureCommandSourceStack audience = mock(AdventureCommandSourceStack.class);
-		when(audiences.audience(source)).thenReturn(audience);
 
 		Recipient recipient = platform.recipient(source);
 
 		assertEquals("Alice", recipient.name());
 		assertEquals(Optional.of(id), recipient.uniqueId());
 		assertEquals(Optional.of(Locale.GERMANY), recipient.clientLanguage());
-		assertSame(audience, recipient.audience());
 		assertFalse(recipient.isConsole());
 	}
 
@@ -91,7 +87,7 @@ class NeoForgeKeystoneTest {
 
 	@Test
 	void hasNoConsoleAndRunsNothingLaterWhileNoServerRuns() {
-		NeoForgePlatform stopped = new NeoForgePlatform(() -> null, running -> audiences, logger);
+		NeoForgePlatform stopped = new NeoForgePlatform(() -> null, audiences, logger);
 
 		assertThrows(IllegalStateException.class, stopped::console);
 		assertThrows(IllegalStateException.class, () -> stopped.later(Duration.ZERO, () -> {

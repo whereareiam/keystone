@@ -4,7 +4,8 @@ plugins {
     id("net.neoforged.moddev")
 }
 
-description = "Keystone on NeoForge servers, through adventure-platform-neoforge and Semantica's format for Adventure 4"
+description = "Keystone on NeoForge servers, through Adventure 5 and its own audiences (platform-neoforge-adventure) and " +
+    "Semantica's format for Adventure 5"
 
 // Compiles against Minecraft and NeoForge, which the mod that uses Keystone runs. The tests run inside NeoForge, without
 // starting a game, so that the game's types initialise; Keystone's classes and the tests form a mod of the tests' own
@@ -27,22 +28,12 @@ neoForge {
 
 dependencies {
     api(projects.platformCommon)
-    api(libs.semantica.format.adventure.v4)
-    api(libs.adventure.platform.neoforge)
-    api(libs.bundles.adventure.neoforge)
-    // Every Adventure module adventure-platform-neoforge nests, at the version Keystone brings, so none stays behind.
-    api(platform(libs.adventure.neoforge.bom))
+    api(projects.platformNeoforgeAdventure)
+    api(libs.semantica.format.adventure.v5)
+    api(libs.bundles.adventure)
 
     testImplementation(testFixtures(projects.keystoneCommon))
     testImplementation(libs.mockito)
-}
-
-// Compiles and tests against the Adventure Keystone brings to NeoForge, the one it runs on, rather than Keystone's own.
-configurations.configureEach {
-    resolutionStrategy.eachDependency {
-        if (requested.group == "net.kyori" && requested.name.startsWith("adventure") && !requested.name.startsWith("adventure-platform"))
-            useVersion(libs.versions.adventure.neoforge.get())
-    }
 }
 
 // It refers to Minecraft's classes: NeoForge loads it in the game's layer, also when a mod nests it.

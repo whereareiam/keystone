@@ -1,0 +1,9 @@
+# Keystone's Adventure bridge on NeoForge and its tests, loaded as a mod only while the tests run
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+modId = "keystone_adventure_test"
+version = "0"
+displayName = "Keystone's Adventure bridge tests"

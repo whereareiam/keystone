@@ -57,8 +57,11 @@ project(":platform-proxy-velocity").projectDir = file("keystone-platform/type/pl
 include(":platform-proxy-bungeecord")
 project(":platform-proxy-bungeecord").projectDir = file("keystone-platform/type/platform-proxy/bungeecord")
 
+include(":platform-neoforge-adventure")
+project(":platform-neoforge-adventure").projectDir = file("keystone-platform/type/platform-neoforge/adventure")
+
 include(":platform-neoforge")
-project(":platform-neoforge").projectDir = file("keystone-platform/type/platform-neoforge")
+project(":platform-neoforge").projectDir = file("keystone-platform/type/platform-neoforge/neoforge")
 
 include(":integration-placeholderapi")
 project(":integration-placeholderapi").projectDir = file("keystone-integration/integration-placeholderapi")

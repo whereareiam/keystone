@@ -9,10 +9,10 @@ import me.whereareiam.keystone.common.integration.Integration;
 import me.whereareiam.keystone.common.markup.DefaultMarkup;
 import me.whereareiam.keystone.common.render.AdventureFormat;
 import me.whereareiam.keystone.platform.MessengerBuilder;
-import me.whereareiam.keystone.platform.format.AdventureV4Format;
+import me.whereareiam.keystone.platform.format.AdventureV5Format;
+import me.whereareiam.keystone.platform.neoforge.adventure.GameAudiences;
 import me.whereareiam.semantica.Authority;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
-import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
 import net.minecraft.commands.CommandSourceStack;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
@@ -25,7 +25,8 @@ import java.util.function.Function;
 
 /**
  * Keystone on a NeoForge server, the dedicated one or the one inside a client. Texts reach command sources through
- * adventure-platform-neoforge, which the mod ships as a nested jar together with the Adventure this module brings;
+ * Keystone's own audiences ({@link GameAudiences}), which convert Adventure 5's components into the game's, so no
+ * adventure-platform is needed and Adventure 5 runs on Minecraft 1.21.1;
  * a player's client language is the one their client reports, and the console's lines go to the mod's logger.
  * <p>
  * A messenger lives as long as the mod, like Cloud's command manager: the mod builds it when it is constructed, and
@@ -77,7 +78,7 @@ public final class NeoForgeKeystone {
 	 * @return the markup, reading no legacy codes until {@link Markup#legacyCodes(java.util.function.Predicate)}
 	 */
 	public static @NotNull Markup markup(@NotNull TagPolicy policy) {
-		return new DefaultMarkup(new AdventureV4Format(), Objects.requireNonNull(policy, "policy"));
+		return new DefaultMarkup(new AdventureV5Format(), Objects.requireNonNull(policy, "policy"));
 	}
 
 	/**
@@ -94,11 +95,11 @@ public final class NeoForgeKeystone {
 	 * @return Semantica's {@code AdventureAuthority} of the platform's Adventure
 	 */
 	public static @NotNull Authority authority() {
-		return new AdventureV4Format().authority();
+		return new AdventureV5Format().authority();
 	}
 
 	private static NeoForgePlatform platform(Logger logger) {
-		return new NeoForgePlatform(ServerLifecycleHooks::getCurrentServer, MinecraftServerAudiences::of, Objects.requireNonNull(logger, "logger"));
+		return new NeoForgePlatform(ServerLifecycleHooks::getCurrentServer, new GameAudiences(), Objects.requireNonNull(logger, "logger"));
 	}
 
 	/**
@@ -121,7 +122,7 @@ public final class NeoForgeKeystone {
 
 		@Override
 		protected @NotNull AdventureFormat format() {
-			return new AdventureV4Format();
+			return new AdventureV5Format();
 		}
 
 		@Override

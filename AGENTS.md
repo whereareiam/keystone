@@ -25,8 +25,10 @@ keystone-platform/
     platform-proxy/
       velocity/               Velocity's own Adventure, Adventure 5 format  :platform-proxy-velocity
       bungeecord/             adventure-platform-bungeecord, Adventure 4    :platform-proxy-bungeecord
-    platform-neoforge/        adventure-platform-neoforge, Adventure 4      :platform-neoforge
-                              (ModDevGradle, NeoForge 1.21.1)
+    platform-neoforge/        (ModDevGradle, NeoForge 1.21.1)
+      adventure/              Adventure 5 into the game's components and     :platform-neoforge-adventure
+                              audiences, without adventure-platform
+      neoforge/               Keystone on it, Adventure 5 format             :platform-neoforge
 keystone-integration/
   integration-placeholderapi/   text placeholders, Bukkit and Paper        :integration-placeholderapi
   integration-papiproxybridge/  text placeholders, proxies                 :integration-papiproxybridge
@@ -54,9 +56,11 @@ keystone-integration/
 - A new platform joins the group it shares code with; a group gets its `common/` once two members share something.
 - The NeoForge platform compiles against Minecraft through ModDevGradle, whose settings plugin puts the repositories
   of Minecraft and NeoForge in `settings.gradle.kts`. Its jar is a game library (`FMLModType: GAMELIBRARY`); its tests
-  run inside NeoForge (`unitTest`), as the test mod `keystone_test`, so that Minecraft's types initialise, and mock
-  adventure-platform's audiences. Its Adventure is 4.26.1 (`adventure-neoforge`): Semantica's format for Adventure 4
-  needs 4.25, above the 4.17 adventure-platform-neoforge 6.0.1 nests.
+  run inside NeoForge (`unitTest`), as the test mods `keystone_test` and `keystone_adventure_test`, so that Minecraft's
+  types initialise. Its Adventure is Keystone's own, 5.x: adventure-platform-neoforge has no Adventure 5 for Minecraft
+  1.21.1, so `platform-neoforge-adventure` converts components through the JSON both read and sends them itself. Its
+  Gson is the game's (Minecraft pins it). A unit test cannot convert a component: the test puts Adventure's serializer
+  on the app class path beside a second Gson, where a server loads it beside the game's.
 - Artifacts are published as `me.whereareiam:keystone-<project>`, such as `keystone-api` or
   `keystone-platform-bukkit-paper`.
 

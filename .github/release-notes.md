@@ -16,3 +16,4 @@ Keystone 2.0.0 is rebuilt on Semantica: it sends a plugin's translated messages 
 * Placeholders are filled in what translators and admins wrote only, never in values such as a player's chat message.
 * Legacy codes are read only in player text, through `PaperKeystone.markup(policy).legacyCodes(...)`.
 * Java 21 is required. Bukkit plugins that run on older servers downgrade their shaded jar.
+* On NeoForge, Keystone runs on Adventure 5 and needs no adventure-platform-neoforge: stop nesting it, and nest `keystone-platform-neoforge-adventure` with Keystone's NeoForge platform. A mod's own Adventure code on NeoForge uses Adventure 5's API.
