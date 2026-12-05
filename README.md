@@ -120,6 +120,15 @@ messenger.send(context.getSource(), messages.reloaded());
 messenger.send(player.createCommandSourceStack(), messages.welcome(player.getScoreboardName()));
 ```
 
+A text the mod hands to the game itself, such as the reason a player is disconnected, is worded without being shown:
+`messenger.word(recipient, message)` returns the component in the recipient's languages, with their placeholders and
+the plugin's tag policy; display files play no part. A player still logging in has no command source yet;
+`NeoForgeKeystone.recipient(profile, clientInformation)` stands for them:
+
+```java
+Component reason = messenger.word(NeoForgeKeystone.recipient(profile, information), messages.refused());
+```
+
 A library that works with the plugin's senders, such as a command framework that keeps cooldowns per player, asks the
 messenger how it sees one: `messenger.recipient(sender)` returns the sender's name, unique id, client language and
 whether it is the console.

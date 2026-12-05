@@ -3,6 +3,7 @@ package me.whereareiam.keystone;
 import me.whereareiam.keystone.model.Banner;
 import me.whereareiam.keystone.model.Display;
 import me.whereareiam.semantica.Message;
+import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -60,6 +61,22 @@ public interface Messenger<S> {
 	 * @see #send(Object, Display)
 	 */
 	void send(@NotNull Iterable<? extends S> senders, @NotNull Display display);
+
+	/**
+	 * Words a translated message for a recipient without showing it, for a text the plugin hands to the platform
+	 * itself, such as the reason a player is disconnected or refused while logging in. It is resolved in the
+	 * recipient's languages, its text placeholders filled and its tags read with the plugin's tag policy, as a chat
+	 * part is; the displays play no part, and nothing is held.
+	 * <pre>{@code
+	 * Component reason = messenger.word(messenger.recipient(player), messages.maintenance());
+	 * }</pre>
+	 *
+	 * @param recipient who reads it, such as {@link #recipient(Object)} of a sender or a platform's recipient of a
+	 *                  player still logging in
+	 * @param message   the message with its values
+	 * @return the worded message
+	 */
+	@NotNull Component word(@NotNull Recipient recipient, @NotNull Message message);
 
 	/**
 	 * Writes a banner to the plugin's log, between empty lines, in the fallback language.

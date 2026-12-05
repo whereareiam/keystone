@@ -13,7 +13,9 @@ import me.whereareiam.keystone.platform.format.AdventureV4Format;
 import me.whereareiam.semantica.Authority;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
+import com.mojang.authlib.GameProfile;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.level.ClientInformation;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.NotNull;
@@ -95,6 +97,22 @@ public final class NeoForgeKeystone {
 	 */
 	public static @NotNull Authority authority() {
 		return new AdventureV4Format().authority();
+	}
+
+	/**
+	 * Returns the recipient of a player who is still logging in and has no command source yet, to word a text for
+	 * them with {@link me.whereareiam.keystone.Messenger#word}, such as the reason they are refused. It has their id,
+	 * name and client language, and no audience: a text is only worded for it, never shown.
+	 * <pre>{@code
+	 * Component reason = messenger.word(NeoForgeKeystone.recipient(profile, information), messages.refused());
+	 * }</pre>
+	 *
+	 * @param profile     the player's profile
+	 * @param information what the player's client told of itself, such as its language
+	 * @return the recipient
+	 */
+	public static @NotNull Recipient recipient(@NotNull GameProfile profile, @NotNull ClientInformation information) {
+		return new ConnectingRecipient(Objects.requireNonNull(profile, "profile"), Objects.requireNonNull(information, "information"));
 	}
 
 	private static NeoForgePlatform platform(Logger logger) {
