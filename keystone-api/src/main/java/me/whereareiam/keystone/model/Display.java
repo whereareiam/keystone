@@ -7,18 +7,21 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.ToString;
+import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.type.part.Chat;
 import me.whereareiam.keystone.type.part.Part;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
 import me.whereareiam.semantica.Value;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * The parts one text is shown as: chat, action bar, title, boss bar and sound, with the values its texts see. It is
@@ -39,16 +42,23 @@ import java.util.Objects;
  * <pre>{@code
  * messenger.send(player, announcement.getVote().with("player", name));
  * }</pre>
+ * A display may be about a player other than its reader, such as a chat format about the player who spoke: the
+ * placeholders of its texts are then that player's, in every reader's language.
+ * <pre>{@code
+ * messenger.send(viewers, chat.getFormat().about(messenger.recipient(speaker)).with("message", typed));
+ * }</pre>
  */
 @Getter
 @ToString
 @EqualsAndHashCode
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class Display {
-	private static final Display NONE = new Display(List.of(), Map.of());
+	private static final Display NONE = new Display(List.of(), Map.of(), null);
 
 	private final List<Part> parts;
 	private final Map<String, Value> values;
+	@Getter(AccessLevel.NONE)
+	private final @Nullable Recipient about;
 
 	/**
 	 * Returns a display that shows nothing.
@@ -76,7 +86,7 @@ public final class Display {
 	 * @return the display
 	 */
 	public static @NotNull Display of(@NotNull List<? extends Part> parts) {
-		return new Display(List.copyOf(parts), Map.of());
+		return new Display(List.copyOf(parts), Map.of(), null);
 	}
 
 	/**
@@ -187,7 +197,27 @@ public final class Display {
 		Map<String, Value> copy = new LinkedHashMap<>(this.values);
 		values.forEach((name, value) -> copy.put(Objects.requireNonNull(name, "name"), Objects.requireNonNull(value, name)));
 
-		return new Display(parts, Collections.unmodifiableMap(copy));
+		return new Display(parts, Collections.unmodifiableMap(copy), about);
+	}
+
+	/**
+	 * Returns this display about a player, whose placeholders its texts are filled with for every reader, such as
+	 * the player who spoke in a chat format. The language stays each reader's.
+	 *
+	 * @param about the player the texts are about
+	 * @return a new display
+	 */
+	public @NotNull Display about(@NotNull Recipient about) {
+		return new Display(parts, values, Objects.requireNonNull(about, "about"));
+	}
+
+	/**
+	 * Returns the player the display is about, whose placeholders fill its texts.
+	 *
+	 * @return the player, or empty when the placeholders are each reader's own
+	 */
+	public @NotNull Optional<Recipient> about() {
+		return Optional.ofNullable(about);
 	}
 
 	/**

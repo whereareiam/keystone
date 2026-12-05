@@ -8,15 +8,15 @@ import org.bukkit.OfflinePlayer;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Fills PlaceholderAPI's placeholders for the player who receives a text; for the console and other senders, the
+ * Fills PlaceholderAPI's placeholders for the player a text is about, or the player who receives it; for the console and other senders, the
  * placeholders that need no player.
  */
 final class PlaceholderApiPlaceholders implements Placeholders.Text {
 	@Override
-	public @NotNull String fill(@NotNull Recipient recipient, @NotNull String text) {
+	public @NotNull String fill(@NotNull Recipient about, @NotNull String text) {
 		if (!PlaceholderAPI.containsPlaceholders(text)) return text;
 
-		OfflinePlayer player = recipient.uniqueId().map(Bukkit::getOfflinePlayer).orElse(null);
+		OfflinePlayer player = about.uniqueId().map(Bukkit::getOfflinePlayer).orElse(null);
 		return PlaceholderAPI.setPlaceholders(player, text);
 	}
 }
