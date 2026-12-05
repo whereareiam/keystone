@@ -8,10 +8,15 @@ import me.whereareiam.keystone.common.fixture.TestPlatform;
 import me.whereareiam.keystone.common.fixture.TestRecipient;
 import me.whereareiam.keystone.model.Banner;
 import me.whereareiam.keystone.model.Display;
+import me.whereareiam.keystone.Placeholders;
+import me.whereareiam.keystone.type.part.ActionBar;
+import me.whereareiam.keystone.type.part.Chat;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
@@ -97,6 +102,44 @@ class DefaultMessengerTest {
 		assertEquals(List.of(), alice.audience().shown());
 		messenger.release(alice);
 		assertEquals(List.of(), alice.audience().shown());
+	}
+
+	@Test
+	void wordsTheChatOfADisplayAboutAPlayerWithoutShowingIt() {
+		Placeholders.Text name = (about, text) -> text.replace("%name%", about.name());
+		Messenger<TestRecipient> messenger = TestMessenger.create(platform, name);
+
+		Display format = Display.of(Chat.of(Content.of("%name% » {message}")), ActionBar.of(Content.of("ignored")))
+				.about(alice)
+				.with("message", "hi");
+
+		assertEquals("Alice » hi", PlainTextComponentSerializer.plainText().serialize(messenger.word(bob, format)));
+		assertEquals("", PlainTextComponentSerializer.plainText().serialize(messenger.word(bob, Display.none())));
+		assertEquals(List.of(), bob.audience().shown());
+	}
+
+	@Test
+	void aComponentValueIsShownAsItIs() {
+		Messenger<TestRecipient> messenger = TestMessenger.create(platform);
+		Component typed = Component.text("<red>hi", NamedTextColor.GREEN).clickEvent(ClickEvent.suggestCommand("/msg Alice"));
+
+		Component worded = messenger.word(bob, Display.chat(Content.of("<gray>Alice: {message}")).with("message", typed));
+
+		assertEquals("Alice: <red>hi", PlainTextComponentSerializer.plainText().serialize(worded));
+		assertEquals(typed, worded.children().getFirst());
+	}
+
+	@Test
+	void sendsAMessageAboutAPlayerAsItsDisplayFileShowsIt() throws IOException {
+		Path file = folder.resolve("display.yml");
+		Files.writeString(file, "greeting:\n  chat: false\n  actionbar: \"%name%: {@greeting}\"\n");
+		Placeholders.Text name = (about, text) -> text.replace("%name%", about.name());
+		Messenger<TestRecipient> messenger = TestMessenger.create(platform, name);
+		messenger.displays().add("plugin", file);
+
+		messenger.send(bob, messenger.display(Message.of("greeting").with("player", "Bob")).about(alice));
+
+		assertEquals(List.of("actionbar: Alice: Hello, Bob!"), bob.audience().shown());
 	}
 
 	@Test

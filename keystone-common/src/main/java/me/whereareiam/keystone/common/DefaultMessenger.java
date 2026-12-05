@@ -11,9 +11,12 @@ import me.whereareiam.keystone.common.display.DisplayLayers;
 import me.whereareiam.keystone.common.render.TextRenderer;
 import me.whereareiam.keystone.model.Banner;
 import me.whereareiam.keystone.model.Display;
+import me.whereareiam.keystone.type.part.Chat;
+import me.whereareiam.keystone.type.part.Part;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -82,7 +85,24 @@ public final class DefaultMessenger<S> implements Messenger<S> {
 	public @NotNull Component word(@NotNull Recipient recipient, @NotNull Message message) {
 		Objects.requireNonNull(recipient, "recipient");
 
-		return renderer.render(Content.of(Message.of(message.getKey())), message.getValues(), recipient);
+		return renderer.render(Content.of(Message.of(message.getKey())), message.getValues(), null, recipient);
+	}
+
+	@Override
+	public @NotNull Component word(@NotNull Recipient recipient, @NotNull Display display) {
+		Objects.requireNonNull(recipient, "recipient");
+
+		Recipient about = display.about().orElse(null);
+		List<Component> chats = new ArrayList<>();
+		for (Part part : display.getParts())
+			if (part instanceof Chat chat) chats.add(renderer.render(chat.getText(), display.getValues(), about, recipient));
+
+		return Component.join(JoinConfiguration.newlines(), chats);
+	}
+
+	@Override
+	public @NotNull Display display(@NotNull Message message) {
+		return displays.of(message);
 	}
 
 	@Override

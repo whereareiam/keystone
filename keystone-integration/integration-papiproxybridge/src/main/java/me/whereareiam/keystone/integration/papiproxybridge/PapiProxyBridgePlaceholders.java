@@ -13,9 +13,9 @@ import java.util.function.BiFunction;
 import java.util.regex.Pattern;
 
 /**
- * Asks the receiving player's backend server for PlaceholderAPI's placeholders. The answer travels over the network,
- * so a text waits for it at most {@value #WAIT_MILLIS} milliseconds and is otherwise shown with its placeholders as
- * written; PAPIProxyBridge keeps answers for a while, so the next text finds them at once. The console and senders
+ * Asks the backend server of the player a text is about, or of the player who receives it, for PlaceholderAPI's
+ * placeholders. The answer travels over the network, so a text waits for it at most {@value #WAIT_MILLIS}
+ * milliseconds and is otherwise shown with its placeholders as written; PAPIProxyBridge keeps answers for a while, so the next text finds them at once. The console and senders
  * that are no player keep their placeholders as written.
  */
 @RequiredArgsConstructor
@@ -27,8 +27,8 @@ final class PapiProxyBridgePlaceholders implements Placeholders.Text {
 	private final BiFunction<String, UUID, CompletableFuture<String>> format;
 
 	@Override
-	public @NotNull String fill(@NotNull Recipient recipient, @NotNull String text) {
-		Optional<UUID> uniqueId = recipient.uniqueId();
+	public @NotNull String fill(@NotNull Recipient about, @NotNull String text) {
+		Optional<UUID> uniqueId = about.uniqueId();
 		if (uniqueId.isEmpty() || !PLACEHOLDER.matcher(text).find()) return text;
 
 		return format.apply(text, uniqueId.get())

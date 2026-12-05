@@ -21,18 +21,20 @@ import org.jetbrains.annotations.NotNull;
 public sealed interface Placeholders {
 	/**
 	 * Placeholders written into the text, such as PlaceholderAPI's {@code %player_name%}, filled in for each
-	 * recipient: each literal part is handed over before it is read as MiniMessage. Recipients for whom every part
-	 * fills in alike share one rendering.
+	 * recipient, or for the player a display is {@linkplain me.whereareiam.keystone.model.Display#about about}: each
+	 * literal part is handed over before it is read as MiniMessage. Recipients for whom every part fills in alike
+	 * share one rendering.
 	 */
 	non-sealed interface Text extends Placeholders {
 		/**
-		 * Fills the placeholders of one literal part for a recipient.
+		 * Fills the placeholders of one literal part with those of the recipient the text is about.
 		 *
-		 * @param recipient the recipient the text is rendered for
-		 * @param text      a literal part of the text, MiniMessage not yet read
+		 * @param about the recipient whose placeholders fill the text: the player the display is about, such as the
+		 *              one who spoke in a chat format, otherwise the recipient who reads it
+		 * @param text  a literal part of the text, MiniMessage not yet read
 		 * @return the part with the placeholders filled in
 		 */
-		@NotNull String fill(@NotNull Recipient recipient, @NotNull String text);
+		@NotNull String fill(@NotNull Recipient about, @NotNull String text);
 	}
 
 	/**

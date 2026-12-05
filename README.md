@@ -223,15 +223,43 @@ PAPIProxyBridge on Velocity and BungeeCord, and MiniPlaceholders' global placeho
 Placeholders apply to what translators and admins wrote, never to values: a player who types `%player_name%` into a
 chat message sees it as typed.
 
-A plugin adds its own, as text filled in for each recipient or as MiniMessage tags that are the same for everyone:
+A plugin adds its own, as text filled in for each recipient (or the player a text is about) or as MiniMessage tags that are the same for everyone:
 
 ```java
 PaperKeystone.messenger(plugin)
 		.semantica(semantica)
 		.placeholders(placeholders -> placeholders
-				.add((Placeholders.Text) (recipient, text) -> text.replace("{server}", serverName))
+				.add((Placeholders.Text) (about, text) -> text.replace("{server}", serverName))
 				.disable(MiniPlaceholdersIntegration.class))
 		.build();
+```
+
+### A text about another player
+
+A display can be about a player other than the one reading it, such as a chat format about the player who spoke or a
+notice that someone mentioned you. Its placeholders are then that player's, for every reader, while each reader still
+gets their own language; readers who see the same text share one rendering. A translated message is sent about a
+player through its display:
+
+```java
+Recipient speaker = messenger.recipient(alice);
+
+messenger.send(bob, messenger.display(messages.mentioned()).about(speaker));   // %player_name% is Alice
+
+Component format = messenger.word(                                              // a chat format, not shown
+		messenger.recipient(bob),
+		chat.format.about(speaker).with("player", alice.getName())
+);
+```
+
+`messenger.word(recipient, display)` words the chat parts of a display without showing them, for a text the plugin
+puts together itself.
+
+A display carries a component, such as what a player typed, as a value with `with(name, component)`; it is shown as
+it is, with its styles, hover and clicks, and the display's tags and placeholders never read into it:
+
+```java
+Display line = chat.format.about(speaker).with("message", typed);
 ```
 
 An integration is installed when its plugin is enabled before the messenger is built, so list it under `softdepend`.
@@ -250,6 +278,9 @@ stores a player's choice itself adds a resolver:
 		.fallback(Locale.ENGLISH)
 		.resolver(recipient -> recipient.uniqueId().flatMap(storedLanguages::get)))
 ```
+
+A server that speaks one language whatever its players' clients are set to leaves the client's language out with
+`.clientLanguage(false)`: players then read the language of a resolver, or the fallback.
 
 ## Hold texts until a player is ready
 

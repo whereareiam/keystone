@@ -64,7 +64,7 @@ keystone-integration/
 
 - `./gradlew test build` builds everything and runs the tests; Java 21, whichever Java runs Gradle.
 - `VERSION=<version> ./gradlew publishToMavenLocal` lets a plugin build against a local version.
-- Semantica comes from the registry, as a release or a development build (`dev-<commit>`); `gradle/libs.versions.toml`
+- Semantica comes from the registry, as a release or a development build (such as `0.0.1-dev.61+e30438f`); `gradle/libs.versions.toml`
   names it.
 - Intercept's API (`me.whereareiam.intercept:api`) comes from the registry, as a release or a development build;
   `gradle/libs.versions.toml` names it.

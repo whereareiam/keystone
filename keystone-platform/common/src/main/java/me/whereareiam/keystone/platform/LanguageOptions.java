@@ -27,6 +27,7 @@ public final class LanguageOptions {
 	private final List<LanguageResolver> resolvers = new ArrayList<>();
 	private final Set<Class<? extends Integration>> disabled;
 	private @Nullable Locale fallback;
+	private boolean clientLanguage = true;
 
 	/**
 	 * Sets the language after every other, which is also the console's.
@@ -36,6 +37,19 @@ public final class LanguageOptions {
 	 */
 	public @NotNull LanguageOptions fallback(@NotNull Locale fallback) {
 		this.fallback = Objects.requireNonNull(fallback, "fallback");
+		return this;
+	}
+
+	/**
+	 * Sets whether a recipient's client language comes before the fallback; without it, every player whose language
+	 * no resolver gives reads the fallback, such as on a server that speaks one language whatever its players' clients
+	 * are set to.
+	 *
+	 * @param clientLanguage {@code false} to leave the client's language out
+	 * @return these options
+	 */
+	public @NotNull LanguageOptions clientLanguage(boolean clientLanguage) {
+		this.clientLanguage = clientLanguage;
 		return this;
 	}
 
@@ -67,5 +81,9 @@ public final class LanguageOptions {
 
 	@Nullable Locale fallback() {
 		return fallback;
+	}
+
+	boolean clientLanguage() {
+		return clientLanguage;
 	}
 }
