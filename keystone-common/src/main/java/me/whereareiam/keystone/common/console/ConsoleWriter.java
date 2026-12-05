@@ -36,15 +36,16 @@ public final class ConsoleWriter {
 	 */
 	public void write(@NotNull Recipient console, @NotNull Display display) {
 		Map<String, Value> values = display.getValues();
+		Recipient about = display.about().orElse(null);
 		for (Part part : display.getParts()) {
 			switch (part) {
-				case Chat chat -> write(console, chat.getText(), values);
-				case ActionBar bar -> write(console, bar.getText(), values);
+				case Chat chat -> write(console, chat.getText(), values, about);
+				case ActionBar bar -> write(console, bar.getText(), values, about);
 				case Title title -> {
-					write(console, title.getTitle(), values);
-					if (!title.getSubtitle().getSource().isEmpty()) write(console, title.getSubtitle(), values);
+					write(console, title.getTitle(), values, about);
+					if (!title.getSubtitle().getSource().isEmpty()) write(console, title.getSubtitle(), values, about);
 				}
-				case BossBar bar -> write(console, bar.getText(), values);
+				case BossBar bar -> write(console, bar.getText(), values, about);
 				case Sound ignored -> {
 				}
 			}
@@ -60,12 +61,12 @@ public final class ConsoleWriter {
 		Recipient console = platform.console();
 
 		platform.log("");
-		for (Content line : banner.getLines()) write(console, line, banner.getValues());
+		for (Content line : banner.getLines()) write(console, line, banner.getValues(), null);
 		platform.log("");
 	}
 
-	private void write(Recipient console, Content content, Map<String, Value> values) {
-		String text = ansi.serialize(renderer.render(content, values, console));
+	private void write(Recipient console, Content content, Map<String, Value> values, Recipient about) {
+		String text = ansi.serialize(renderer.render(content, values, about, console));
 		for (String line : text.split("\n", -1)) platform.log(line);
 	}
 }

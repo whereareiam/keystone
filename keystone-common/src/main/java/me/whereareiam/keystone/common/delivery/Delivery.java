@@ -66,15 +66,16 @@ public final class Delivery {
 		if (recipients.isEmpty()) return;
 
 		Map<String, Value> values = display.getValues();
-		for (Part part : display.getParts()) show(recipients, part, values);
+		Recipient about = display.about().orElse(null);
+		for (Part part : display.getParts()) show(recipients, part, values, about);
 	}
 
-	private void show(List<Recipient> recipients, Part part, Map<String, Value> values) {
+	private void show(List<Recipient> recipients, Part part, Map<String, Value> values, Recipient about) {
 		switch (part) {
-			case Chat chat -> each(recipients, renderer.render(chat.getText(), values, recipients), Audience::sendMessage);
-			case ActionBar bar -> each(recipients, renderer.render(bar.getText(), values, recipients), Audience::sendActionBar);
-			case Title title -> showTitles(recipients, title, values);
-			case BossBar bar -> showBossBars(recipients, bar, values);
+			case Chat chat -> each(recipients, renderer.render(chat.getText(), values, about, recipients), Audience::sendMessage);
+			case ActionBar bar -> each(recipients, renderer.render(bar.getText(), values, about, recipients), Audience::sendActionBar);
+			case Title title -> showTitles(recipients, title, values, about);
+			case BossBar bar -> showBossBars(recipients, bar, values, about);
 			case Sound sound -> {
 				net.kyori.adventure.sound.Sound played = net.kyori.adventure.sound.Sound.sound(
 						sound.getName(),
@@ -87,17 +88,17 @@ public final class Delivery {
 		}
 	}
 
-	private void showTitles(List<Recipient> recipients, Title title, Map<String, Value> values) {
-		List<Component> titles = renderer.render(title.getTitle(), values, recipients);
-		List<Component> subtitles = renderer.render(title.getSubtitle(), values, recipients);
+	private void showTitles(List<Recipient> recipients, Title title, Map<String, Value> values, Recipient about) {
+		List<Component> titles = renderer.render(title.getTitle(), values, about, recipients);
+		List<Component> subtitles = renderer.render(title.getSubtitle(), values, about, recipients);
 		net.kyori.adventure.title.Title.Times times = net.kyori.adventure.title.Title.Times.times(title.getFadeIn(), title.getStay(), title.getFadeOut());
 
 		for (int index = 0; index < recipients.size(); index++)
 			recipients.get(index).audience().showTitle(net.kyori.adventure.title.Title.title(titles.get(index), subtitles.get(index), times));
 	}
 
-	private void showBossBars(List<Recipient> recipients, BossBar bar, Map<String, Value> values) {
-		List<Component> texts = renderer.render(bar.getText(), values, recipients);
+	private void showBossBars(List<Recipient> recipients, BossBar bar, Map<String, Value> values, Recipient about) {
+		List<Component> texts = renderer.render(bar.getText(), values, about, recipients);
 		Map<Component, net.kyori.adventure.bossbar.BossBar> bars = new HashMap<>();
 		List<Runnable> hides = new ArrayList<>(recipients.size());
 

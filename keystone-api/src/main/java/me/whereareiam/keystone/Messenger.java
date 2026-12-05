@@ -79,6 +79,36 @@ public interface Messenger<S> {
 	@NotNull Component word(@NotNull Recipient recipient, @NotNull Message message);
 
 	/**
+	 * Words the chat of a display for a recipient without showing it, for a text the plugin puts together itself,
+	 * such as a chat format joined with what a player typed. Its texts are resolved in the recipient's languages,
+	 * filled with the placeholders of the player the display is {@linkplain Display#about about}, or the recipient's
+	 * own, and read with the plugin's tag policy; nothing is held.
+	 * <pre>{@code
+	 * Component format = messenger.word(
+	 *         messenger.recipient(viewer),
+	 *         Display.chat(chat.getFormat()).about(messenger.recipient(speaker)).with("player", speaker.getName())
+	 * );
+	 * }</pre>
+	 *
+	 * @param recipient who reads it
+	 * @param display   the display with its values; only its chat parts are worded
+	 * @return the worded chat parts, one per line, or an empty component when the display has no chat part
+	 */
+	@NotNull Component word(@NotNull Recipient recipient, @NotNull Display display);
+
+	/**
+	 * Returns the display of a translated message, as the display files show it, or its chat alone when they have no
+	 * entry for it, so it can be sent {@linkplain Display#about about} a player.
+	 * <pre>{@code
+	 * messenger.send(mentioned, messenger.display(messages.mentioned()).about(messenger.recipient(speaker)));
+	 * }</pre>
+	 *
+	 * @param message the message with its values
+	 * @return its display, with the message's values
+	 */
+	@NotNull Display display(@NotNull Message message);
+
+	/**
 	 * Writes a banner to the plugin's log, between empty lines, in the fallback language.
 	 *
 	 * @param banner the banner
