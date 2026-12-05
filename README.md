@@ -255,6 +255,13 @@ Component format = messenger.word(                                              
 `messenger.word(recipient, display)` words the chat parts of a display without showing them, for a text the plugin
 puts together itself.
 
+A display carries a component, such as what a player typed, as a value with `with(name, component)`; it is shown as
+it is, with its styles, hover and clicks, and the display's tags and placeholders never read into it:
+
+```java
+Display line = chat.format.about(speaker).with("message", typed);
+```
+
 An integration is installed when its plugin is enabled before the messenger is built, so list it under `softdepend`.
 PAPIProxyBridge answers over the network; a text waits for it at most 100 ms and is otherwise shown with its
 placeholders as written.

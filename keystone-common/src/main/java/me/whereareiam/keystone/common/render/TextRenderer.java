@@ -3,6 +3,7 @@ package me.whereareiam.keystone.common.render;
 import me.whereareiam.keystone.Placeholders;
 import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.common.MessengerOptions;
+import me.whereareiam.keystone.model.AdventureValue;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Value;
 import me.whereareiam.semantica.common.Semantica;
@@ -15,6 +16,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -70,13 +72,14 @@ public final class TextRenderer {
 			@Nullable Recipient about,
 			@NotNull List<Recipient> recipients
 	) {
+		Map<String, Value> exchanged = exchange(values);
 		List<TagResolver> resolvers = tags.stream().map(Placeholders.Tags::resolver).toList();
 		Map<List<Locale>, ResolvedMessage> resolved = new HashMap<>();
 		Map<ResolvedMessage, Component> rendered = new HashMap<>();
 
 		List<Component> components = new ArrayList<>(recipients.size());
 		for (Recipient recipient : recipients) {
-			ResolvedMessage message = resolved.computeIfAbsent(languages.resolve(recipient), chain -> semantica.resolve(content, values, chain));
+			ResolvedMessage message = resolved.computeIfAbsent(languages.resolve(recipient), chain -> semantica.resolve(content, exchanged, chain));
 			ResolvedMessage filled = fill(message, about != null ? about : recipient);
 			components.add(rendered.computeIfAbsent(filled, shown -> format.render(policy, shown, UnaryOperator.identity(), resolvers)));
 		}
@@ -100,6 +103,23 @@ public final class TextRenderer {
 			@NotNull Recipient recipient
 	) {
 		return render(content, values, about, List.of(recipient)).getFirst();
+	}
+
+	// A component a display carries becomes the value the platform's Adventure renders.
+	private Map<String, Value> exchange(Map<String, ? extends Value> values) {
+		Map<String, Value> exchanged = new LinkedHashMap<>();
+		values.forEach((name, value) -> exchanged.put(name, exchange(value)));
+
+		return exchanged;
+	}
+
+	private Value exchange(Value value) {
+		return switch (value) {
+			case AdventureValue component -> format.component(component.component());
+			case Value.Joined joined -> Value.joined(joined.values().stream().map(this::exchange).toList());
+			case Value.Linked linked -> Value.linked(exchange(linked.content()), linked.link());
+			default -> value;
+		};
 	}
 
 	private ResolvedMessage fill(ResolvedMessage message, Recipient about) {

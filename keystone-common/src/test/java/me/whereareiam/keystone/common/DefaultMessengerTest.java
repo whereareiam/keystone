@@ -15,6 +15,8 @@ import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
@@ -114,6 +116,17 @@ class DefaultMessengerTest {
 		assertEquals("Alice » hi", PlainTextComponentSerializer.plainText().serialize(messenger.word(bob, format)));
 		assertEquals("", PlainTextComponentSerializer.plainText().serialize(messenger.word(bob, Display.none())));
 		assertEquals(List.of(), bob.audience().shown());
+	}
+
+	@Test
+	void aComponentValueIsShownAsItIs() {
+		Messenger<TestRecipient> messenger = TestMessenger.create(platform);
+		Component typed = Component.text("<red>hi", NamedTextColor.GREEN).clickEvent(ClickEvent.suggestCommand("/msg Alice"));
+
+		Component worded = messenger.word(bob, Display.chat(Content.of("<gray>Alice: {message}")).with("message", typed));
+
+		assertEquals("Alice: <red>hi", PlainTextComponentSerializer.plainText().serialize(worded));
+		assertEquals(typed, worded.children().getFirst());
 	}
 
 	@Test

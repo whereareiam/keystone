@@ -13,6 +13,7 @@ import me.whereareiam.keystone.type.part.Part;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
 import me.whereareiam.semantica.Value;
+import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -174,6 +175,19 @@ public final class Display {
 	 */
 	public @NotNull Display with(@NotNull String name, @NotNull Message value) {
 		return with(name, Value.nested(value));
+	}
+
+	/**
+	 * Returns this display with one more component its texts show as it is, such as what a player typed, replacing a
+	 * value of the same name. It keeps its styles, hover and clicks; the display's tags and placeholders never read
+	 * into it.
+	 *
+	 * @param name  the value's name, as the texts write it: {@code {message}}
+	 * @param value the component
+	 * @return a new display
+	 */
+	public @NotNull Display with(@NotNull String name, @NotNull Component value) {
+		return with(name, new AdventureValue(value));
 	}
 
 	/**
