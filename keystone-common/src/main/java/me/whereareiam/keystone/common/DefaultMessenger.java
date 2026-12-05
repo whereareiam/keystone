@@ -11,7 +11,9 @@ import me.whereareiam.keystone.common.display.DisplayLayers;
 import me.whereareiam.keystone.common.render.TextRenderer;
 import me.whereareiam.keystone.model.Banner;
 import me.whereareiam.keystone.model.Display;
+import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
+import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -27,6 +29,7 @@ import java.util.function.Function;
 @Accessors(fluent = true)
 public final class DefaultMessenger<S> implements Messenger<S> {
 	private final Function<? super S, ? extends Recipient> recipients;
+	private final TextRenderer renderer;
 	private final Holding holding;
 	private final ConsoleWriter console;
 	private final Delivery delivery;
@@ -49,6 +52,7 @@ public final class DefaultMessenger<S> implements Messenger<S> {
 		TextRenderer renderer = new TextRenderer(options);
 
 		this.recipients = Objects.requireNonNull(recipients, "recipients");
+		this.renderer = renderer;
 		this.holding = new Holding(options.getHold());
 		this.console = new ConsoleWriter(renderer, platform);
 		this.delivery = new Delivery(renderer, holding, console, platform);
@@ -72,6 +76,13 @@ public final class DefaultMessenger<S> implements Messenger<S> {
 	@Override
 	public void send(@NotNull Iterable<? extends S> senders, @NotNull Display display) {
 		delivery.send(recipients(senders), display);
+	}
+
+	@Override
+	public @NotNull Component word(@NotNull Recipient recipient, @NotNull Message message) {
+		Objects.requireNonNull(recipient, "recipient");
+
+		return renderer.render(Content.of(Message.of(message.getKey())), message.getValues(), recipient);
 	}
 
 	@Override

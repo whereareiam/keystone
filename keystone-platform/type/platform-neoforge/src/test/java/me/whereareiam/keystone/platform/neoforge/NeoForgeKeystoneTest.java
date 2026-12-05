@@ -1,6 +1,8 @@
 package me.whereareiam.keystone.platform.neoforge;
 
+import com.mojang.authlib.GameProfile;
 import me.whereareiam.keystone.Recipient;
+import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.platform.modcommon.AdventureCommandSourceStack;
 import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
 import net.minecraft.commands.CommandSource;
@@ -122,6 +124,19 @@ class NeoForgeKeystoneTest {
 
 		assertTrue(builder.integrations().isEmpty());
 		assertSame(platform, builder.platform());
+	}
+
+	@Test
+	void aPlayerLoggingInHasTheirIdTheirClientsLanguageAndNoAudience() {
+		UUID id = UUID.randomUUID();
+
+		Recipient recipient = NeoForgeKeystone.recipient(new GameProfile(id, "Alice"), information("de_de"));
+
+		assertEquals("Alice", recipient.name());
+		assertEquals(Optional.of(id), recipient.uniqueId());
+		assertEquals(Optional.of(Locale.GERMANY), recipient.clientLanguage());
+		assertSame(Audience.empty(), recipient.audience());
+		assertFalse(recipient.isConsole());
 	}
 
 	private static ClientInformation information(String language) {

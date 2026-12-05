@@ -11,6 +11,8 @@ import me.whereareiam.keystone.model.Display;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
 import net.kyori.adventure.audience.Audience;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -80,6 +82,21 @@ class DefaultMessengerTest {
 
 		assertEquals("Carol", recipient.name());
 		assertSame(player.audience(), recipient.audience());
+	}
+
+	@Test
+	void wordsAMessageForARecipientWithoutShowingIt() throws IOException {
+		Path file = folder.resolve("display.yml");
+		Files.writeString(file, "greeting:\n  chat: false\n  actionbar: true\n");
+		Messenger<TestRecipient> messenger = TestMessenger.create(platform, recipient -> true);
+		messenger.displays().add("plugin", file);
+
+		Component worded = messenger.word(alice, Message.of("greeting").with("player", "Alice"));
+
+		assertEquals("Hallo, Alice!", PlainTextComponentSerializer.plainText().serialize(worded));
+		assertEquals(List.of(), alice.audience().shown());
+		messenger.release(alice);
+		assertEquals(List.of(), alice.audience().shown());
 	}
 
 	@Test
