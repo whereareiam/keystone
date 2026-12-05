@@ -121,6 +121,7 @@ public abstract class MessengerBuilder<S, B extends MessengerBuilder<S, B>> {
 				.format(format())
 				.policy(policy)
 				.fallback(languages.fallback() != null ? languages.fallback() : semantica.getDefaultLocale())
+				.clientLanguage(languages.clientLanguage())
 				.hold(hold);
 		install(options);
 		languages.resolvers().forEach(options::resolver);

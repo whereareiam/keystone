@@ -46,6 +46,12 @@ public final class MessengerOptions {
 	private final Locale fallback;
 
 	/**
+	 * Whether a recipient's client language comes before the fallback.
+	 */
+	@Builder.Default
+	private final boolean clientLanguage = true;
+
+	/**
 	 * The resolvers asked before the client's language, in order.
 	 */
 	@Singular

@@ -12,11 +12,12 @@ import java.util.Set;
 
 /**
  * The languages a recipient's texts are rendered in: the language of each resolver, in order, then the client's
- * language, then the fallback. A language appears once, at its first place.
+ * language, unless it is left out, then the fallback. A language appears once, at its first place.
  */
 @RequiredArgsConstructor
 public final class LanguageChain {
 	private final List<LanguageResolver> resolvers;
+	private final boolean clientLanguage;
 	private final Locale fallback;
 
 	/**
@@ -29,7 +30,7 @@ public final class LanguageChain {
 		Set<Locale> chain = new LinkedHashSet<>();
 		for (LanguageResolver resolver : resolvers) resolver.resolve(recipient).ifPresent(chain::add);
 
-		recipient.clientLanguage().ifPresent(chain::add);
+		if (clientLanguage) recipient.clientLanguage().ifPresent(chain::add);
 		chain.add(fallback);
 
 		return List.copyOf(chain);
