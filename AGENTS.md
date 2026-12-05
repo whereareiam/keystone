@@ -31,7 +31,7 @@ keystone-integration/
   integration-placeholderapi/   text placeholders, Bukkit and Paper        :integration-placeholderapi
   integration-papiproxybridge/  text placeholders, proxies                 :integration-papiproxybridge
   integration-miniplaceholders/ tag placeholders, Paper and Velocity       :integration-miniplaceholders
-  integration-intercept/        language resolver, Paper and Velocity      :integration-intercept
+  integration-intercept/        language resolver, Paper, Velocity, NeoForge     :integration-intercept
 ```
 
 - `keystone-api` is what plugins compile against: `Messenger`, `Recipient`, `Displays`, `Markup`, `Placeholders`,

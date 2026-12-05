@@ -2,6 +2,7 @@ package me.whereareiam.keystone.platform.neoforge;
 
 import com.mojang.authlib.GameProfile;
 import me.whereareiam.keystone.Recipient;
+import me.whereareiam.keystone.integration.intercept.InterceptIntegration;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.platform.modcommon.AdventureCommandSourceStack;
 import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
@@ -20,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
@@ -119,10 +121,10 @@ class NeoForgeKeystoneTest {
 	}
 
 	@Test
-	void neoForgeHasNoIntegrations() {
+	void neoForgeOffersIntercept() {
 		NeoForgeKeystone.Builder<CommandSourceStack> builder = new NeoForgeKeystone.Builder<>(platform, platform::recipient);
 
-		assertTrue(builder.integrations().isEmpty());
+		assertEquals(List.of(InterceptIntegration.class), builder.integrations().stream().map(Object::getClass).toList());
 		assertSame(platform, builder.platform());
 	}
 
