@@ -2,7 +2,7 @@ plugins {
     id("module-java")
 }
 
-description = "Keystone's Intercept integration on Paper and Velocity: the language a player chose in Intercept comes first in their languages"
+description = "Keystone's Intercept integration on Paper, Velocity and NeoForge: the language a player chose in Intercept comes first in their languages"
 
 dependencies {
     api(projects.keystoneCommon)

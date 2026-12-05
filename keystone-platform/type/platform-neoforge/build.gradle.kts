@@ -27,6 +27,7 @@ neoForge {
 
 dependencies {
     api(projects.platformCommon)
+    implementation(projects.integrationIntercept)
     api(libs.semantica.format.adventure.v4)
     api(libs.adventure.platform.neoforge)
     api(libs.bundles.adventure.neoforge)

@@ -8,6 +8,7 @@ import me.whereareiam.keystone.common.Platform;
 import me.whereareiam.keystone.common.integration.Integration;
 import me.whereareiam.keystone.common.markup.DefaultMarkup;
 import me.whereareiam.keystone.common.render.AdventureFormat;
+import me.whereareiam.keystone.integration.intercept.InterceptIntegration;
 import me.whereareiam.keystone.platform.MessengerBuilder;
 import me.whereareiam.keystone.platform.format.AdventureV4Format;
 import me.whereareiam.semantica.Authority;
@@ -29,6 +30,7 @@ import java.util.function.Function;
  * Keystone on a NeoForge server, the dedicated one or the one inside a client. Texts reach command sources through
  * adventure-platform-neoforge, which the mod ships as a nested jar together with the Adventure this module brings;
  * a player's client language is the one their client reports, and the console's lines go to the mod's logger.
+ * When Intercept is loaded, the language a player chose in it comes first.
  * <p>
  * A messenger lives as long as the mod, like Cloud's command manager: the mod builds it when it is constructed, and
  * it sends while a server runs, to that server's command sources and console.
@@ -144,12 +146,13 @@ public final class NeoForgeKeystone {
 
 		@Override
 		protected @NotNull List<Integration> integrations() {
-			return List.of();
+			return List.of(new InterceptIntegration());
 		}
 
+		// A mod's id is lowercase, while an integration names its plugin as a server does, such as Intercept.
 		@Override
 		protected boolean present(@NotNull String plugin) {
-			return ModList.get().isLoaded(plugin);
+			return ModList.get().getMods().stream().anyMatch(mod -> mod.getModId().equalsIgnoreCase(plugin));
 		}
 
 		@Override
