@@ -45,7 +45,7 @@ public final class TextRenderer {
 		this.semantica = options.getSemantica();
 		this.format = options.getFormat();
 		this.policy = options.getPolicy();
-		this.languages = new LanguageChain(options.getResolvers(), options.getFallback());
+		this.languages = new LanguageChain(options.getResolvers(), options.isClientLanguage(), options.getFallback());
 
 		for (Placeholders placeholders : options.getPlaceholders()) {
 			switch (placeholders) {

@@ -272,6 +272,9 @@ stores a player's choice itself adds a resolver:
 		.resolver(recipient -> recipient.uniqueId().flatMap(storedLanguages::get)))
 ```
 
+A server that speaks one language whatever its players' clients are set to leaves the client's language out with
+`.clientLanguage(false)`: players then read the language of a resolver, or the fallback.
+
 ## Hold texts until a player is ready
 
 A rule given to the builder holds the texts sent to a player, such as before they log in; the plugin releases them
