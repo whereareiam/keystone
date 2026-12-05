@@ -1,6 +1,7 @@
 package me.whereareiam.keystone.common.render;
 
 import me.whereareiam.semantica.Authority;
+import me.whereareiam.semantica.Value;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import me.whereareiam.semantica.message.ResolvedMessage;
 import net.kyori.adventure.text.Component;
@@ -30,6 +31,14 @@ public interface AdventureFormat {
 			@NotNull UnaryOperator<String> text,
 			@NotNull List<TagResolver> tags
 	);
+
+	/**
+	 * Returns the value this Adventure renders a component as, for a component a display carries.
+	 *
+	 * @param component the component
+	 * @return Semantica's component value of this Adventure
+	 */
+	@NotNull Value component(@NotNull Component component);
 
 	/**
 	 * Reads MiniMessage with only the tags a policy allows; any other tag stays as written.

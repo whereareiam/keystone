@@ -2,10 +2,12 @@ package me.whereareiam.keystone.platform.format;
 
 import me.whereareiam.keystone.common.render.AdventureFormat;
 import me.whereareiam.semantica.Authority;
+import me.whereareiam.semantica.Value;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import me.whereareiam.semantica.format.adventure.v4.AdventureAuthority;
 import me.whereareiam.semantica.format.adventure.v4.AdventureRenderer;
 import me.whereareiam.semantica.format.adventure.v4.AdventureTags;
+import me.whereareiam.semantica.format.adventure.v4.ComponentValue;
 import me.whereareiam.semantica.format.adventure.v4.Rendering;
 import me.whereareiam.semantica.message.ResolvedMessage;
 import net.kyori.adventure.text.Component;
@@ -43,6 +45,11 @@ public final class AdventureV4Format implements AdventureFormat {
 	@Override
 	public @NotNull Authority authority() {
 		return AdventureAuthority.global();
+	}
+
+	@Override
+	public @NotNull Value component(@NotNull Component component) {
+		return ComponentValue.of(component);
 	}
 
 	@Override
