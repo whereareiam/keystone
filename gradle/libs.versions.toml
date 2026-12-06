@@ -11,7 +11,7 @@ adventure = "5.2.0"
 # the Adventure of the Paper API Keystone compiles against, which its tests run on
 adventure-paper = "4.26.1"
 semantica = "0.0.1-dev.64+9729516"
-configura = "2.1.0"
+configura = "3.0.0-dev.11+7f2f326"
 
 # platforms
 spigot = "1.21.11-R0.1-SNAPSHOT"
@@ -33,8 +33,8 @@ placeholderapi = "2.12.3"
 papiproxybridge = "1.8.4"
 # 3.2 needs Java 25.
 miniplaceholders = "3.1.0"
-# Intercept's API from whereareiam/Intercept#14, built into mavenLocal until it is published.
 intercept = "dev-2210051"
+conditia = "0.0.1-dev.22+e576253"
 
 [libraries]
 
@@ -79,6 +79,10 @@ placeholderapi = { group = "me.clip", name = "placeholderapi", version.ref = "pl
 papiproxybridge = { group = "net.william278", name = "papiproxybridge", version.ref = "papiproxybridge" }
 miniplaceholders = { group = "io.github.miniplaceholders", name = "miniplaceholders-api", version.ref = "miniplaceholders" }
 intercept-api = { group = "me.whereareiam.intercept", name = "api", version.ref = "intercept" }
+conditia-api = { group = "me.whereareiam.conditia", name = "conditia-api", version.ref = "conditia" }
+conditia-adapter-configura = { group = "me.whereareiam.conditia", name = "conditia-adapter-configura", version.ref = "conditia" }
+conditia-common = { group = "me.whereareiam.conditia", name = "conditia-common", version.ref = "conditia" }
+conditia-testing = { group = "me.whereareiam.conditia", name = "conditia-testing", version.ref = "conditia" }
 
 [bundles]
 adventure = ["adventure-api", "adventure-minimessage"]

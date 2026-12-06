@@ -38,6 +38,8 @@ public final class ConsoleWriter {
 		Map<String, Value> values = display.getValues();
 		Recipient about = display.about().orElse(null);
 		for (Part part : display.getParts()) {
+			if (!part.getCondition().holds(console)) continue;
+
 			switch (part) {
 				case Chat chat -> write(console, chat.getText(), values, about);
 				case ActionBar bar -> write(console, bar.getText(), values, about);

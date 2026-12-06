@@ -27,7 +27,7 @@ import java.time.Duration;
  */
 @Getter
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonPropertyOrder({"title", "subtitle", "times"})
+@JsonPropertyOrder({"title", "subtitle", "times", "requires"})
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TitleDocument {
 	private static final Title DEFAULTS = Title.of(me.whereareiam.semantica.Content.of(""));
@@ -35,36 +35,39 @@ public final class TitleDocument {
 	private final @Nullable PartText title;
 	private final @Nullable PartText subtitle;
 	private final @Nullable Times times;
+	private final @Nullable JsonNode requires;
 
 	@JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
 	static @NotNull TitleDocument read(
 			@JsonProperty("title") @Nullable PartText title,
 			@JsonProperty("subtitle") @Nullable PartText subtitle,
-			@JsonProperty("times") @Nullable Times times
+			@JsonProperty("times") @Nullable Times times,
+			@JsonProperty("requires") @Nullable JsonNode requires
 	) {
-		return new TitleDocument(title, subtitle, times);
+		return new TitleDocument(title, subtitle, times, requires);
 	}
 
-	@JsonCreator
+	@JsonCreator(mode = JsonCreator.Mode.DELEGATING)
 	static @NotNull TitleDocument written(@NotNull String title) {
-		return new TitleDocument(PartText.written(title), null, null);
+		return new TitleDocument(PartText.written(title), null, null, null);
 	}
 
-	@JsonCreator
+	@JsonCreator(mode = JsonCreator.Mode.DELEGATING)
 	static @NotNull TitleDocument shown(boolean shown) {
-		return new TitleDocument(PartText.shown(shown), null, null);
+		return new TitleDocument(PartText.shown(shown), null, null, null);
 	}
 
 	static @NotNull TitleDocument of(@NotNull Title title) {
 		Times times = Times.of(title);
 		PartText subtitle = title.getSubtitle().getSource().isEmpty() ? null : PartText.of(title.getSubtitle());
 
-		return new TitleDocument(PartText.of(title.getTitle()), subtitle, times.equals(Times.of(DEFAULTS)) ? null : times);
+		return new TitleDocument(PartText.of(title.getTitle()), subtitle, times.equals(Times.of(DEFAULTS)) ? null : times,
+				WrittenCondition.of(title.getCondition()));
 	}
 
 	@JsonAnySetter
 	void unknown(String name, JsonNode value) {
-		throw new IllegalArgumentException("unknown field " + name + "; a title has title, subtitle and times");
+		throw new IllegalArgumentException("unknown field " + name + "; a title has title, subtitle, times and requires");
 	}
 
 	@Nullable Title toPart(@Nullable String key) {

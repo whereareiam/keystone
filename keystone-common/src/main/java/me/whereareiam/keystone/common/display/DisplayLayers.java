@@ -1,10 +1,12 @@
 package me.whereareiam.keystone.common.display;
 
 import me.whereareiam.keystone.Displays;
+import me.whereareiam.keystone.common.configura.Conditions;
 import me.whereareiam.keystone.model.Display;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -17,10 +19,19 @@ import java.util.Objects;
  * several files list.
  */
 public final class DisplayLayers implements Displays {
-	private final DisplayFile reader = new DisplayFile();
+	private final DisplayFile reader;
 	private final Map<String, Path> files = new LinkedHashMap<>();
 	private final Map<String, Map<String, Display>> layers = new LinkedHashMap<>();
 	private volatile Map<String, Display> entries = Map.of();
+
+	/**
+	 * Creates the display files of a messenger.
+	 *
+	 * @param conditions read the {@code requires} of the entries' parts
+	 */
+	public DisplayLayers(@NotNull Conditions conditions) {
+		this.reader = new DisplayFile(Objects.requireNonNull(conditions, "conditions"));
+	}
 
 	@Override
 	public synchronized void add(@NotNull String owner, @NotNull Path file) {
@@ -28,7 +39,7 @@ public final class DisplayLayers implements Displays {
 		Map<String, Display> read = reader.read(Objects.requireNonNull(file, "file"));
 
 		files.remove(owner);
-		layers.remove(owner);
+		close(layers.remove(owner));
 		files.put(owner, file);
 		layers.put(owner, read);
 		merge();
@@ -37,7 +48,7 @@ public final class DisplayLayers implements Displays {
 	@Override
 	public synchronized void remove(@NotNull String owner) {
 		files.remove(owner);
-		layers.remove(owner);
+		close(layers.remove(owner));
 		merge();
 	}
 
@@ -46,6 +57,7 @@ public final class DisplayLayers implements Displays {
 		Map<String, Map<String, Display>> read = new LinkedHashMap<>();
 		files.forEach((owner, file) -> read.put(owner, reader.read(file)));
 
+		layers.values().forEach(DisplayLayers::close);
 		layers.clear();
 		layers.putAll(read);
 		merge();
@@ -62,6 +74,11 @@ public final class DisplayLayers implements Displays {
 		if (display == null) display = Display.chat(Content.of(Message.of(message.getKey())));
 
 		return display.with(message.getValues());
+	}
+
+	// The conditions a file's parts bound go with the file.
+	private static void close(@Nullable Map<String, Display> layer) {
+		if (layer != null) layer.values().forEach(Display::close);
 	}
 
 	private void merge() {

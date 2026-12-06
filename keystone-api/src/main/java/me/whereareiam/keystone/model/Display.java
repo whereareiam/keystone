@@ -221,6 +221,14 @@ public final class Display {
 	}
 
 	/**
+	 * Releases the conditions of its parts, such as the places a display read from a config bound for them. The
+	 * owner of a display read with conditions closes it when it reads the display again or stops.
+	 */
+	public void close() {
+		for (Part part : parts) part.getCondition().close();
+	}
+
+	/**
 	 * Tells whether the display shows nothing.
 	 *
 	 * @return {@code true} when it has no part

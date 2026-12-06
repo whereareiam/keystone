@@ -31,6 +31,7 @@ keystone-integration/
   integration-placeholderapi/   text placeholders, Bukkit and Paper        :integration-placeholderapi
   integration-papiproxybridge/  text placeholders, proxies                 :integration-papiproxybridge
   integration-miniplaceholders/ tag placeholders, Paper and Velocity       :integration-miniplaceholders
+  integration-conditia/         who sees a part, through the plugin's Conditia :integration-conditia
   integration-intercept/        language resolver, Paper, Velocity, NeoForge     :integration-intercept
 ```
 

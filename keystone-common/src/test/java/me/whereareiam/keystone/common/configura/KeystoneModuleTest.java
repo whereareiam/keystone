@@ -3,10 +3,12 @@ package me.whereareiam.keystone.common.configura;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
+import me.whereareiam.keystone.common.fixture.TestRecipient;
 import me.whereareiam.keystone.model.Display;
 import me.whereareiam.keystone.type.part.ActionBar;
 import me.whereareiam.keystone.type.part.BossBar;
 import me.whereareiam.keystone.type.part.Chat;
+import me.whereareiam.keystone.type.part.Part;
 import me.whereareiam.keystone.type.part.Sound;
 import me.whereareiam.keystone.type.part.Title;
 import me.whereareiam.semantica.Content;
@@ -15,8 +17,12 @@ import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -117,6 +123,46 @@ class KeystoneModuleTest {
 		assertThrows(JsonMappingException.class, () -> read("text: [a]\n", Announcement.class));
 		assertThrows(JsonMappingException.class, () -> read("display: { actionbar: true }\n", Announcement.class));
 		assertThrows(JsonMappingException.class, () -> read("display: { sound: { volume: 1 } }\n", Announcement.class));
+	}
+
+	@Test
+	void readsAMovingProgress_AndWritesItBack() throws Exception {
+		Announcement read = read("display: { bossbar: { text: \"/vote\", progress: { from: 1, to: 0 } } }", Announcement.class);
+
+		BossBar bar = (BossBar) read.display.getParts().getFirst();
+		assertEquals(1F, bar.getProgress());
+		assertEquals(0F, bar.getProgressTo());
+		assertTrue(write(read).contains("from"), write(read));
+		assertEquals(read.display, read(write(read), Announcement.class).display);
+	}
+
+	@Test
+	void refusesAPartWithRequires_WhenNoConditionsAreInstalled() {
+		Exception refused = assertThrows(Exception.class, () -> read("display: { actionbar: { text: \"/vote\", requires: [vip] } }", Announcement.class));
+
+		assertTrue(refused.getMessage().contains("display.actionbar.requires"), refused.getMessage());
+	}
+
+	@Test
+	void readsRequiresThroughTheConditions_AndWritesThemBack() throws Exception {
+		List<String> paths = new ArrayList<>();
+		Conditions vip = (path, requires) -> {
+			paths.add(path);
+			return recipient -> recipient.name().equals(requires.get(0).asText());
+		};
+		Configura withConditions = Configura.builder().format(Format.YAML).module(new KeystoneModule(vip)).build();
+
+		Announcement read = withConditions.mapper().readValue("""
+				display:
+				  chat: "{@chirper.vote}"
+				  bossbar: { text: "<gold>VIP bonus", requires: [Alice] }
+				""", Announcement.class);
+
+		Part bossbar = read.display.getParts().get(1);
+		assertEquals(List.of("display.bossbar.requires"), paths);
+		assertTrue(bossbar.getCondition().holds(TestRecipient.player("Alice", Locale.ENGLISH)));
+		assertFalse(bossbar.getCondition().holds(TestRecipient.player("Bob", Locale.ENGLISH)));
+		assertTrue(new String(withConditions.mapper().writeValueAsBytes(read), StandardCharsets.UTF_8).contains("requires"));
 	}
 
 	private <T> T read(String yaml, Class<T> type) throws Exception {

@@ -1,7 +1,9 @@
 package me.whereareiam.keystone.common.configura;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonValue;
+import com.fasterxml.jackson.databind.JsonNode;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.RequiredArgsConstructor;
@@ -10,6 +12,9 @@ import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 /**
  * The text of a part as written: a string, or in a display file {@code true} for the message's own text and
  * {@code false} for no part at all.
@@ -17,30 +22,62 @@ import org.jetbrains.annotations.Nullable;
 @EqualsAndHashCode
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PartText {
-	static final PartText OWN = new PartText(null, true);
-	static final PartText OFF = new PartText(null, false);
+	static final PartText OWN = new PartText(null, true, null);
+	static final PartText OFF = new PartText(null, false, null);
 
 	private final @Nullable Content content;
 	private final boolean shown;
+	/**
+	 * Who sees the part, as written; {@code null} for everyone.
+	 */
+	private final @Nullable JsonNode requires;
 
-	@JsonCreator
+	@JsonCreator(mode = JsonCreator.Mode.DELEGATING)
 	static @NotNull PartText written(@NotNull String source) {
 		return of(Content.of(source));
 	}
 
-	@JsonCreator
+	@JsonCreator(mode = JsonCreator.Mode.DELEGATING)
 	static @NotNull PartText shown(boolean shown) {
 		return shown ? OWN : OFF;
 	}
 
+	/**
+	 * Reads a part written as a map, such as {@code actionbar: {text: "...", requires: [...]}}, for a part only some
+	 * recipients see.
+	 */
+	@JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
+	static @NotNull PartText read(@JsonProperty("text") @Nullable JsonNode text, @JsonProperty("requires") @Nullable JsonNode requires) {
+		PartText written = text == null ? OWN : text.isBoolean() ? shown(text.booleanValue()) : written(text.asText());
+		return new PartText(written.content, written.shown, requires);
+	}
+
 	static @NotNull PartText of(@NotNull Content content) {
-		return new PartText(content, true);
+		return new PartText(content, true, null);
+	}
+
+	static @NotNull PartText of(@NotNull Content content, @Nullable JsonNode requires) {
+		return new PartText(content, true, requires);
+	}
+
+	/**
+	 * Returns who sees the part, as written.
+	 *
+	 * @return the list, or {@code null} for everyone
+	 */
+	@Nullable JsonNode requires() {
+		return requires;
 	}
 
 	@JsonValue
-	String source() {
+	Object source() {
 		if (content == null) throw new IllegalStateException("Only written texts are written back");
-		return content.getSource();
+		if (requires == null) return content.getSource();
+
+		Map<String, Object> written = new LinkedHashMap<>();
+		written.put("text", content.getSource());
+		written.put("requires", requires);
+		return written;
 	}
 
 	/**

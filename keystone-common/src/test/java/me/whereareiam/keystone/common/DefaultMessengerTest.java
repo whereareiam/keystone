@@ -1,6 +1,8 @@
 package me.whereareiam.keystone.common;
 
+import me.whereareiam.keystone.Condition;
 import me.whereareiam.keystone.Messenger;
+import me.whereareiam.keystone.Placeholders;
 import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.common.fixture.RecordingAudience;
 import me.whereareiam.keystone.common.fixture.TestMessenger;
@@ -9,8 +11,8 @@ import me.whereareiam.keystone.common.fixture.TestRecipient;
 import me.whereareiam.keystone.common.render.PlatformText;
 import me.whereareiam.keystone.model.Banner;
 import me.whereareiam.keystone.model.Display;
-import me.whereareiam.keystone.Placeholders;
 import me.whereareiam.keystone.type.part.ActionBar;
+import me.whereareiam.keystone.type.part.BossBar;
 import me.whereareiam.keystone.type.part.Chat;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
@@ -26,6 +28,7 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -164,6 +167,29 @@ class DefaultMessengerTest {
 		messenger.send(bob, messenger.display(Message.of("greeting").with("player", "Bob")).about(alice));
 
 		assertEquals(List.of("actionbar: Alice: Hello, Bob!"), bob.audience().shown());
+	}
+
+	@Test
+	void aPartIsShownOnlyToTheRecipientsItsConditionHoldsFor() {
+		Messenger<TestRecipient, Component> messenger = TestMessenger.create(platform);
+		Condition onlyAlice = recipient -> recipient.name().equals("Alice");
+
+		messenger.send(List.of(alice, bob), Display.of(Chat.of(Content.of("all")), ActionBar.of(Content.of("vip")).when(onlyAlice)));
+
+		assertEquals(List.of("chat: all", "actionbar: vip"), alice.audience().shown());
+		assertEquals(List.of("chat: all"), bob.audience().shown());
+	}
+
+	@Test
+	void aBossBarWhoseProgressMovesStepsTowardsWhereItEnds() {
+		Messenger<TestRecipient, Component> messenger = TestMessenger.create(platform);
+
+		messenger.send(alice, Display.of(BossBar.builder().text(Content.of("drain")).progress(1F).progressTo(0F).duration(Duration.ofSeconds(1)).build()));
+
+		net.kyori.adventure.bossbar.BossBar shown = alice.audience().bossBars().getFirst();
+		platform.later().stream().filter(task -> task.getKey().compareTo(Duration.ofSeconds(1)) < 0).forEach(task -> task.getValue().run());
+		// The steps before it hides, every 250 ms of the second.
+		assertEquals(0.25F, shown.progress(), 0.01F);
 	}
 
 	@Test

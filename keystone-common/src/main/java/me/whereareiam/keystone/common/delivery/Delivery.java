@@ -1,6 +1,7 @@
 package me.whereareiam.keystone.common.delivery;
 
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.keystone.Condition;
 import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.common.Platform;
 import me.whereareiam.keystone.common.console.ConsoleWriter;
@@ -17,7 +18,9 @@ import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
+import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -29,6 +32,11 @@ import java.util.function.BiConsumer;
  */
 @RequiredArgsConstructor
 public final class Delivery {
+	/**
+	 * How often a boss bar whose progress moves is updated.
+	 */
+	private static final Duration PROGRESS_STEP = Duration.ofMillis(250);
+
 	private final TextRenderer renderer;
 	private final Holding holding;
 	private final ConsoleWriter console;
@@ -67,7 +75,10 @@ public final class Delivery {
 
 		Map<String, Value> values = display.getValues();
 		Recipient about = display.about().orElse(null);
-		for (Part part : display.getParts()) show(recipients, part, values, about);
+		for (Part part : display.getParts()) {
+			List<Recipient> seeing = seeing(recipients, part);
+			if (!seeing.isEmpty()) show(seeing, part, values, about);
+		}
 	}
 
 	private void show(List<Recipient> recipients, Part part, Map<String, Value> values, Recipient about) {
@@ -111,7 +122,33 @@ public final class Delivery {
 			hides.add(() -> audience.hideBossBar(shown));
 		}
 
+		move(bars.values(), bar);
 		platform.later(bar.getDuration(), () -> hides.forEach(Runnable::run));
+	}
+
+	// A bar whose progress moves goes from where it shows to where it hides, in steps over its duration.
+	private void move(Collection<net.kyori.adventure.bossbar.BossBar> bars, BossBar bar) {
+		Float to = bar.getProgressTo();
+		if (to == null || to == bar.getProgress()) return;
+
+		long steps = Math.max(1, bar.getDuration().toMillis() / PROGRESS_STEP.toMillis());
+		for (long step = 1; step <= steps; step++) {
+			float progress = bar.getProgress() + (to - bar.getProgress()) * step / steps;
+			platform.later(PROGRESS_STEP.multipliedBy(step), () -> bars.forEach(shown -> shown.progress(progress)));
+		}
+	}
+
+	/**
+	 * The recipients a part's condition holds for.
+	 *
+	 * @param recipients the recipients
+	 * @param part       the part
+	 * @return those who see it
+	 */
+	static @NotNull List<Recipient> seeing(@NotNull List<Recipient> recipients, @NotNull Part part) {
+		if (part.getCondition() == Condition.always()) return recipients;
+
+		return recipients.stream().filter(recipient -> part.getCondition().holds(recipient)).toList();
 	}
 
 	private static void each(List<Recipient> recipients, List<Component> components, BiConsumer<Audience, Component> show) {

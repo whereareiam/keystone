@@ -9,6 +9,7 @@ import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.common.DefaultMessenger;
 import me.whereareiam.keystone.common.MessengerOptions;
 import me.whereareiam.keystone.common.Platform;
+import me.whereareiam.keystone.common.configura.Conditions;
 import me.whereareiam.keystone.common.integration.Installation;
 import me.whereareiam.keystone.common.integration.Integration;
 import me.whereareiam.keystone.common.render.AdventureFormat;
@@ -52,6 +53,7 @@ public abstract class MessengerBuilder<S, T, B extends MessengerBuilder<S, T, B>
 	private @Nullable Semantica semantica;
 	private TagPolicy policy = TagPolicy.defaults();
 	private Predicate<Recipient> hold = recipient -> false;
+	private Conditions conditions = Conditions.NONE;
 
 	/**
 	 * Sets the Semantica that resolves the texts; required.
@@ -98,6 +100,19 @@ public abstract class MessengerBuilder<S, T, B extends MessengerBuilder<S, T, B>
 	}
 
 	/**
+	 * Installs the conditions that read who sees a part of a display, its {@code requires}, such as Conditia's
+	 * integration. Display files and the plugin's {@code KeystoneModule(conditions)} read parts with them; without
+	 * them, a part with {@code requires} is refused.
+	 *
+	 * @param conditions the conditions
+	 * @return this builder
+	 */
+	public @NotNull B conditions(@NotNull Conditions conditions) {
+		this.conditions = Objects.requireNonNull(conditions, "conditions");
+		return self();
+	}
+
+	/**
 	 * Holds the texts of players while a rule says so, such as before they log in, until
 	 * {@link Messenger#release(Object)}. No texts are held when not set; the console never is.
 	 *
@@ -124,7 +139,8 @@ public abstract class MessengerBuilder<S, T, B extends MessengerBuilder<S, T, B>
 				.policy(policy)
 				.fallback(languages.fallback() != null ? languages.fallback() : semantica.getDefaultLocale())
 				.clientLanguage(languages.clientLanguage())
-				.hold(hold);
+				.hold(hold)
+				.conditions(conditions);
 		install(options);
 		languages.resolvers().forEach(options::resolver);
 		placeholders.added().forEach(options::placeholder);
