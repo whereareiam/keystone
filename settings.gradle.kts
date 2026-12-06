@@ -69,5 +69,7 @@ project(":integration-papiproxybridge").projectDir = file("keystone-integration/
 include(":integration-miniplaceholders")
 project(":integration-miniplaceholders").projectDir = file("keystone-integration/integration-miniplaceholders")
 
+include(":integration-conditia")
+project(":integration-conditia").projectDir = file("keystone-integration/integration-conditia")
 include(":integration-intercept")
 project(":integration-intercept").projectDir = file("keystone-integration/integration-intercept")

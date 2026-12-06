@@ -5,8 +5,11 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.ToString;
+import me.whereareiam.keystone.Condition;
 import net.kyori.adventure.key.Key;
 import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 
 /**
  * A sound played to the recipient alone. In a config:
@@ -44,6 +47,12 @@ public final class Sound implements Part {
 	@Builder.Default
 	private final float pitch = 1F;
 
+
+	/**
+	 * Who sees the part.
+	 */
+	@Builder.Default
+	private final Condition condition = Condition.always();
 	/**
 	 * Returns a sound at its own volume and pitch.
 	 *
@@ -52,5 +61,10 @@ public final class Sound implements Part {
 	 */
 	public static @NotNull Sound of(@NotNull Key name) {
 		return builder().name(name).build();
+	}
+
+	@Override
+	public @NotNull Sound when(@NotNull Condition condition) {
+		return toBuilder().condition(Objects.requireNonNull(condition, "condition")).build();
 	}
 }

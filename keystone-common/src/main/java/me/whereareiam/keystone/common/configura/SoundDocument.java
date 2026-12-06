@@ -24,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
  */
 @Getter
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonPropertyOrder({"name", "source", "volume", "pitch"})
+@JsonPropertyOrder({"name", "source", "volume", "pitch", "requires"})
 @Builder(access = AccessLevel.PRIVATE)
 public final class SoundDocument {
 	private static final Sound DEFAULTS = Sound.of(Key.key("ui.button.click"));
@@ -35,23 +35,26 @@ public final class SoundDocument {
 	private final @Nullable Source source;
 	private final @Nullable Float volume;
 	private final @Nullable Float pitch;
+	private final @Nullable JsonNode requires;
 
 	@JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
 	static @NotNull SoundDocument read(
 			@JsonProperty(value = "name", required = true) @NotNull String name,
 			@JsonProperty("source") @Nullable String source,
 			@JsonProperty("volume") @Nullable Float volume,
-			@JsonProperty("pitch") @Nullable Float pitch
+			@JsonProperty("pitch") @Nullable Float pitch,
+			@JsonProperty("requires") @Nullable JsonNode requires
 	) {
 		return builder()
 				.name(key(name))
 				.source(source == null ? null : Names.of(source, Source.NAMES))
 				.volume(volume)
 				.pitch(pitch)
+				.requires(requires)
 				.build();
 	}
 
-	@JsonCreator
+	@JsonCreator(mode = JsonCreator.Mode.DELEGATING)
 	static @NotNull SoundDocument named(@NotNull String name) {
 		return builder().name(key(name)).build();
 	}
@@ -62,6 +65,7 @@ public final class SoundDocument {
 				.source(sound.getSource() == DEFAULTS.getSource() ? null : sound.getSource())
 				.volume(sound.getVolume() == DEFAULTS.getVolume() ? null : sound.getVolume())
 				.pitch(sound.getPitch() == DEFAULTS.getPitch() ? null : sound.getPitch())
+				.requires(WrittenCondition.of(sound.getCondition()))
 				.build();
 	}
 
@@ -77,7 +81,7 @@ public final class SoundDocument {
 
 	@JsonAnySetter
 	void unknown(String name, JsonNode value) {
-		throw new IllegalArgumentException("unknown field " + name + "; a sound has name, source, volume and pitch");
+		throw new IllegalArgumentException("unknown field " + name + "; a sound has name, source, volume, pitch and requires");
 	}
 
 	@NotNull Sound toPart() {

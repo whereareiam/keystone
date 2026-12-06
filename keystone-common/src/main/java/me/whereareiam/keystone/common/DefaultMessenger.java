@@ -44,7 +44,7 @@ public final class DefaultMessenger<S, T> implements Messenger<S, T> {
 	private final Delivery delivery;
 
 	@Getter
-	private final DisplayLayers displays = new DisplayLayers();
+	private final DisplayLayers displays;
 
 	/**
 	 * Creates the messenger.
@@ -64,6 +64,7 @@ public final class DefaultMessenger<S, T> implements Messenger<S, T> {
 
 		this.recipients = Objects.requireNonNull(recipients, "recipients");
 		this.text = Objects.requireNonNull(text, "text");
+		this.displays = new DisplayLayers(options.getConditions());
 		this.renderer = renderer;
 		this.holding = new Holding(options.getHold());
 		this.console = new ConsoleWriter(renderer, platform);
@@ -104,7 +105,7 @@ public final class DefaultMessenger<S, T> implements Messenger<S, T> {
 		Recipient about = display.about().orElse(null);
 		List<Component> chats = new ArrayList<>();
 		for (Part part : display.getParts())
-			if (part instanceof Chat chat) chats.add(renderer.render(chat.getText(), display.getValues(), about, recipient));
+			if (part instanceof Chat chat && chat.getCondition().holds(recipient)) chats.add(renderer.render(chat.getText(), display.getValues(), about, recipient));
 
 		return text.toPlatform(Component.join(JoinConfiguration.newlines(), chats));
 	}

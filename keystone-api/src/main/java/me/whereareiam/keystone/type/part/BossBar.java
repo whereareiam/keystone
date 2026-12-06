@@ -4,8 +4,10 @@ import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.ToString;
+import me.whereareiam.keystone.Condition;
 import me.whereareiam.semantica.Content;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.Objects;
@@ -45,10 +47,16 @@ public final class BossBar implements Part {
 	private final net.kyori.adventure.bossbar.BossBar.Overlay overlay = net.kyori.adventure.bossbar.BossBar.Overlay.PROGRESS;
 
 	/**
-	 * How full the bar is, from {@code 0} to {@code 1}.
+	 * How full the bar is when it shows, from {@code 0} to {@code 1}.
 	 */
 	@Builder.Default
 	private final float progress = 1F;
+
+	/**
+	 * How full the bar is when it hides, which it moves to over its duration, such as {@code 0} for a bar that
+	 * drains; {@code null} for a bar that stays as full as it shows.
+	 */
+	private final @Nullable Float progressTo;
 
 	/**
 	 * How long the bar is shown.
@@ -56,22 +64,34 @@ public final class BossBar implements Part {
 	@Builder.Default
 	private final Duration duration = Duration.ofSeconds(5);
 
+	/**
+	 * Who sees the part.
+	 */
+	@Builder.Default
+	private final Condition condition = Condition.always();
+
 	private BossBar(
 			@NotNull Content text,
 			net.kyori.adventure.bossbar.BossBar.@NotNull Color color,
 			net.kyori.adventure.bossbar.BossBar.@NotNull Overlay overlay,
 			float progress,
-			@NotNull Duration duration
+			@Nullable Float progressTo,
+			@NotNull Duration duration,
+			@NotNull Condition condition
 	) {
 		Objects.requireNonNull(duration, "duration");
 		if (progress < 0 || progress > 1) throw new IllegalArgumentException("A boss bar's progress is from 0 to 1: " + progress);
+		if (progressTo != null && (progressTo < 0 || progressTo > 1))
+			throw new IllegalArgumentException("A boss bar's progress is from 0 to 1: " + progressTo);
 		if (duration.isNegative() || duration.isZero()) throw new IllegalArgumentException("A boss bar is shown for a while: " + duration);
 
 		this.text = Objects.requireNonNull(text, "text");
 		this.color = Objects.requireNonNull(color, "color");
 		this.overlay = Objects.requireNonNull(overlay, "overlay");
 		this.progress = progress;
+		this.progressTo = progressTo;
 		this.duration = duration;
+		this.condition = Objects.requireNonNull(condition, "condition");
 	}
 
 	/**
@@ -82,5 +102,10 @@ public final class BossBar implements Part {
 	 */
 	public static @NotNull BossBar of(@NotNull Content text) {
 		return builder().text(text).build();
+	}
+
+	@Override
+	public @NotNull BossBar when(@NotNull Condition condition) {
+		return toBuilder().condition(Objects.requireNonNull(condition, "condition")).build();
 	}
 }

@@ -7,6 +7,7 @@ import lombok.Singular;
 import me.whereareiam.keystone.LanguageResolver;
 import me.whereareiam.keystone.Placeholders;
 import me.whereareiam.keystone.Recipient;
+import me.whereareiam.keystone.common.configura.Conditions;
 import me.whereareiam.keystone.common.render.AdventureFormat;
 import me.whereareiam.semantica.common.Semantica;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
@@ -69,4 +70,10 @@ public final class MessengerOptions {
 	@NonNull
 	@Builder.Default
 	private final Predicate<Recipient> hold = recipient -> false;
+
+	/**
+	 * Read the {@code requires} of the parts of display files; without them, a part with {@code requires} is refused.
+	 */
+	@Builder.Default
+	private final Conditions conditions = Conditions.NONE;
 }

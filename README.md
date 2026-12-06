@@ -271,6 +271,35 @@ An integration is installed when its plugin is enabled before the messenger is b
 PAPIProxyBridge answers over the network; a text waits for it at most 100 ms and is otherwise shown with its
 placeholders as written.
 
+## Who sees a part
+
+A part of a display may be kept to some recipients with `requires`, such as a boss bar only for VIPs. Keystone knows
+no conditions of its own: install them on the messenger and on the plugin's `KeystoneModule`, such as Conditia's
+through `keystone-integration-conditia`, which reads the list with the plugin's Conditia and shows the part to the
+recipients whose subject meets it:
+
+```yaml
+vote:
+  chat: "{@chirper.vote}"
+  bossbar:
+    text: "<gold>VIP bonus on vote!"
+    seconds: 10
+    progress: { from: 1, to: 0 }       # drains while it is shown
+    requires:
+      - permission: shop.vip
+```
+
+```java
+Conditions requires = ConditiaConditions.of(conditions, RECIPIENT, recipient -> recipient.uniqueId().flatMap(players::find));
+
+PaperKeystone.messenger(plugin).semantica(semantica).conditions(requires).build();
+Configura configura = Configura.builder().module(new KeystoneModule(requires)).build();
+```
+
+Without conditions, a part with `requires` is refused when its file is read, naming its path. A display read with
+conditions holds them until it is closed: `display.close()` when the plugin reads it again; Keystone closes those of
+display files itself. A boss bar's `progress` is a number it stays at, or `{from, to}` it moves between.
+
 ## Languages
 
 A recipient's languages are, in order: the language the player chose in Intercept, when Intercept runs on Paper,

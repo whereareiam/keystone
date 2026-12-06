@@ -53,7 +53,7 @@ public final class DisplayDocument {
 		return builder().chat(chat).actionbar(actionbar).title(title).bossbar(bossbar).sound(sound).build();
 	}
 
-	@JsonCreator
+	@JsonCreator(mode = JsonCreator.Mode.DELEGATING)
 	static @NotNull DisplayDocument written(@NotNull String chat) {
 		return builder().chat(PartText.written(chat)).build();
 	}
@@ -68,8 +68,8 @@ public final class DisplayDocument {
 		DisplayDocumentBuilder document = builder();
 		for (Part part : display.getParts()) {
 			switch (part) {
-				case Chat chat -> document.chat(PartText.of(chat.getText()));
-				case ActionBar bar -> document.actionbar(PartText.of(bar.getText()));
+				case Chat chat -> document.chat(PartText.of(chat.getText(), WrittenCondition.of(chat.getCondition())));
+				case ActionBar bar -> document.actionbar(PartText.of(bar.getText(), WrittenCondition.of(bar.getCondition())));
 				case Title title -> document.title(TitleDocument.of(title));
 				case BossBar bar -> document.bossbar(BossBarDocument.of(bar));
 				case Sound sound -> document.sound(SoundDocument.of(sound));
@@ -87,38 +87,50 @@ public final class DisplayDocument {
 	/**
 	 * Returns the display a config's field holds.
 	 *
+	 * @param conditions read the {@code requires} of its parts
+	 * @param path       where the display is written, such as {@code announcements[0].display}
 	 * @return the display
-	 * @throws IllegalArgumentException when a part says {@code true} or leaves its text out
+	 * @throws IllegalArgumentException when a part says {@code true}, leaves its text out or has {@code requires}
+	 *                                  the conditions cannot read
 	 */
-	public @NotNull Display toDisplay() {
-		return Display.of(parts(null));
+	public @NotNull Display toDisplay(@NotNull Conditions conditions, @NotNull String path) {
+		return Display.of(parts(null, conditions, path));
 	}
 
 	/**
 	 * Returns the display of a display file's entry.
 	 *
-	 * @param key the message's key
+	 * @param key        the message's key
+	 * @param conditions read the {@code requires} of its parts
 	 * @return the display
 	 */
-	public @NotNull Display toEntry(@NotNull String key) {
-		List<Part> parts = parts(key);
+	public @NotNull Display toEntry(@NotNull String key, @NotNull Conditions conditions) {
+		List<Part> parts = parts(key, conditions, key);
 		if (chat == null) parts.addFirst(Chat.of(Content.of(Message.of(key))));
 
 		return Display.of(parts);
 	}
 
-	private List<Part> parts(@Nullable String key) {
+	private List<Part> parts(@Nullable String key, Conditions conditions, String path) {
 		List<Part> parts = new ArrayList<>(5);
-		if (chat != null && chat.isShown()) parts.add(Chat.of(chat.content(key)));
-		if (actionbar != null && actionbar.isShown()) parts.add(ActionBar.of(actionbar.content(key)));
-		if (title != null) add(parts, title.toPart(key));
-		if (bossbar != null) add(parts, bossbar.toPart(key));
-		if (sound != null) parts.add(sound.toPart());
+		if (chat != null && chat.isShown()) add(parts, Chat.of(chat.content(key)), chat.requires(), conditions, path + ".chat");
+		if (actionbar != null && actionbar.isShown())
+			add(parts, ActionBar.of(actionbar.content(key)), actionbar.requires(), conditions, path + ".actionbar");
+		if (title != null) add(parts, title.toPart(key), title.getRequires(), conditions, path + ".title");
+		if (bossbar != null) add(parts, bossbar.toPart(key), bossbar.getRequires(), conditions, path + ".bossbar");
+		if (sound != null) add(parts, sound.toPart(), sound.getRequires(), conditions, path + ".sound");
 
 		return parts;
 	}
 
-	private static void add(List<Part> parts, @Nullable Part part) {
-		if (part != null) parts.add(part);
+	private static void add(List<Part> parts, @Nullable Part part, @Nullable JsonNode requires, Conditions conditions, String path) {
+		if (part == null) return;
+		if (requires == null) {
+			parts.add(part);
+			return;
+		}
+
+		String at = path + ".requires";
+		parts.add(part.when(new WrittenCondition(requires, conditions.read(at, requires))));
 	}
 }

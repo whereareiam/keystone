@@ -3,6 +3,9 @@ package me.whereareiam.keystone.common.configura;
 import com.fasterxml.jackson.databind.module.SimpleModule;
 import me.whereareiam.keystone.model.Display;
 import me.whereareiam.semantica.Content;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Objects;
 
 /**
  * Keystone's Jackson module for Configura: reads and writes a {@link Content} as one string and a {@link Display}
@@ -36,11 +39,20 @@ public final class KeystoneModule extends SimpleModule {
 	 * Creates the module.
 	 */
 	public KeystoneModule() {
+		this(Conditions.NONE);
+	}
+
+	/**
+	 * Creates the module, reading the {@code requires} of a display's parts with conditions, such as Conditia's.
+	 *
+	 * @param conditions read the {@code requires} of a display's parts
+	 */
+	public KeystoneModule(@NotNull Conditions conditions) {
 		super("Keystone");
 
 		addSerializer(Content.class, new ContentSerializer());
 		addDeserializer(Content.class, new ContentDeserializer());
 		addSerializer(Display.class, new DisplaySerializer());
-		addDeserializer(Display.class, new DisplayDeserializer());
+		addDeserializer(Display.class, new DisplayDeserializer(Objects.requireNonNull(conditions, "conditions")));
 	}
 }

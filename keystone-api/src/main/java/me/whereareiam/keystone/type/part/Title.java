@@ -5,10 +5,12 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.ToString;
+import me.whereareiam.keystone.Condition;
 import me.whereareiam.semantica.Content;
 import org.jetbrains.annotations.NotNull;
 
 import java.time.Duration;
+import java.util.Objects;
 
 /**
  * A title in the middle of the screen, with a subtitle below it. The times default to the client's own: half a
@@ -59,6 +61,12 @@ public final class Title implements Part {
 	@Builder.Default
 	private final Duration fadeOut = Duration.ofSeconds(1);
 
+
+	/**
+	 * Who sees the part.
+	 */
+	@Builder.Default
+	private final Condition condition = Condition.always();
 	/**
 	 * Returns a title without subtitle, shown for the client's own times.
 	 *
@@ -67,5 +75,10 @@ public final class Title implements Part {
 	 */
 	public static @NotNull Title of(@NotNull Content title) {
 		return builder().title(title).build();
+	}
+
+	@Override
+	public @NotNull Title when(@NotNull Condition condition) {
+		return toBuilder().condition(Objects.requireNonNull(condition, "condition")).build();
 	}
 }
