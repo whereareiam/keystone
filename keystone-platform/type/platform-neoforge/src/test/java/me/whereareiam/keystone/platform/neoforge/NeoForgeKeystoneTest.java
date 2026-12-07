@@ -6,6 +6,7 @@ import me.whereareiam.keystone.integration.intercept.InterceptIntegration;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.platform.modcommon.AdventureCommandSourceStack;
 import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
+import net.kyori.adventure.text.serializer.ComponentSerializer;
 import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
@@ -139,6 +140,20 @@ class NeoForgeKeystoneTest {
 		assertEquals(Optional.of(Locale.GERMANY), recipient.clientLanguage());
 		assertSame(Audience.empty(), recipient.audience());
 		assertFalse(recipient.isConsole());
+	}
+
+	@Test
+	@SuppressWarnings("unchecked")
+	void aTextBecomesTheGamesComponentAsItIsWithoutBeingTranslatedAgain() {
+		net.kyori.adventure.text.Component text = net.kyori.adventure.text.Component.text("Langsamer Bereich");
+		Component game = Component.literal("Langsamer Bereich");
+		ComponentSerializer<net.kyori.adventure.text.Component, net.kyori.adventure.text.Component, Component> serializer =
+				mock(ComponentSerializer.class);
+		when(audiences.nonWrappingSerializer()).thenReturn(serializer);
+		when(serializer.serialize(text)).thenReturn(game);
+
+		assertSame(game, NeoForgeKeystone.toGame(text, audiences));
+		verify(audiences, never()).asNative(any());
 	}
 
 	private static ClientInformation information(String language) {

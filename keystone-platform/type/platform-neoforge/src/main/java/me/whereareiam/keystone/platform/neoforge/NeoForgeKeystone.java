@@ -14,8 +14,10 @@ import me.whereareiam.keystone.platform.format.AdventureV4Format;
 import me.whereareiam.semantica.Authority;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
+import net.kyori.adventure.text.Component;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
@@ -115,6 +117,34 @@ public final class NeoForgeKeystone {
 	 */
 	public static @NotNull Recipient recipient(@NotNull GameProfile profile, @NotNull ClientInformation information) {
 		return new ConnectingRecipient(Objects.requireNonNull(profile, "profile"), Objects.requireNonNull(information, "information"));
+	}
+
+	/**
+	 * Returns the game's own component of a text, for what takes the game's text rather than a message, such as a
+	 * reason a player is refused or the name of something another mod shows. A text worded by
+	 * {@link me.whereareiam.keystone.Messenger#word} is in the reader's language already: it is converted as it is, and
+	 * not translated again when the game sends it.
+	 * <pre>{@code
+	 * Component reason = messenger.word(NeoForgeKeystone.recipient(profile, information), messages.refused());
+	 * connection.disconnect(NeoForgeKeystone.toGame(reason, server));
+	 * }</pre>
+	 *
+	 * @param text   the text
+	 * @param server the server, whose registries the text's items and entities are read with
+	 * @return the game's component
+	 */
+	public static net.minecraft.network.chat.@NotNull Component toGame(
+			@NotNull Component text,
+			@NotNull MinecraftServer server
+	) {
+		return toGame(text, MinecraftServerAudiences.of(Objects.requireNonNull(server, "server")));
+	}
+
+	static net.minecraft.network.chat.@NotNull Component toGame(
+			@NotNull Component text,
+			@NotNull MinecraftServerAudiences audiences
+	) {
+		return audiences.nonWrappingSerializer().serialize(Objects.requireNonNull(text, "text"));
 	}
 
 	private static NeoForgePlatform platform(Logger logger) {

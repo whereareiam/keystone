@@ -123,10 +123,12 @@ messenger.send(player.createCommandSourceStack(), messages.welcome(player.getSco
 A text the mod hands to the game itself, such as the reason a player is disconnected, is worded without being shown:
 `messenger.word(recipient, message)` returns the component in the recipient's languages, with their placeholders and
 the plugin's tag policy; display files play no part. A player still logging in has no command source yet;
-`NeoForgeKeystone.recipient(profile, clientInformation)` stands for them:
+`NeoForgeKeystone.recipient(profile, clientInformation)` stands for them. The game takes its own component, which
+`NeoForgeKeystone.toGame(component, server)` converts the worded text into, as it is, without translating it again:
 
 ```java
 Component reason = messenger.word(NeoForgeKeystone.recipient(profile, information), messages.refused());
+connection.disconnect(NeoForgeKeystone.toGame(reason, server));
 ```
 
 A library that works with the plugin's senders, such as a command framework that keeps cooldowns per player, asks the
