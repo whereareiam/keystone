@@ -12,6 +12,7 @@ import me.whereareiam.keystone.common.Platform;
 import me.whereareiam.keystone.common.integration.Installation;
 import me.whereareiam.keystone.common.integration.Integration;
 import me.whereareiam.keystone.common.render.AdventureFormat;
+import me.whereareiam.keystone.common.render.PlatformText;
 import me.whereareiam.semantica.common.Semantica;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import org.jetbrains.annotations.NotNull;
@@ -29,7 +30,7 @@ import java.util.function.Predicate;
  * Configures a messenger for one plugin; each platform has its own, such as {@code PaperKeystone.messenger(plugin)}.
  * Only Semantica is required.
  * <pre>{@code
- * Messenger<CommandSender> messenger = PaperKeystone.messenger(plugin)
+ * Messenger<CommandSender, Component> messenger = PaperKeystone.messenger(plugin)
  *         .semantica(semantica)
  *         .policy(TagPolicy.defaults().allow(TagPolicy.Group.CLICK, TagPolicy.Group.HOVER))
  *         .languages(languages -> languages.fallback(Locale.ENGLISH))
@@ -39,10 +40,11 @@ import java.util.function.Predicate;
  * }</pre>
  *
  * @param <S> the plugin's sender type
+ * @param <T> the platform's own text type
  * @param <B> the platform's builder
  */
 @RequiredArgsConstructor(access = AccessLevel.PROTECTED)
-public abstract class MessengerBuilder<S, B extends MessengerBuilder<S, B>> {
+public abstract class MessengerBuilder<S, T, B extends MessengerBuilder<S, T, B>> {
 	private final Function<? super S, ? extends Recipient> recipients;
 	private final Set<Class<? extends Integration>> disabled = new HashSet<>();
 	private final LanguageOptions languages = new LanguageOptions(disabled);
@@ -113,7 +115,7 @@ public abstract class MessengerBuilder<S, B extends MessengerBuilder<S, B>> {
 	 * @return the messenger
 	 * @throws IllegalStateException when Semantica is not set
 	 */
-	public @NotNull Messenger<S> build() {
+	public @NotNull Messenger<S, T> build() {
 		if (semantica == null) throw new IllegalStateException("A messenger needs Semantica: call semantica(...) first");
 
 		MessengerOptions.MessengerOptionsBuilder options = MessengerOptions.builder()
@@ -127,7 +129,7 @@ public abstract class MessengerBuilder<S, B extends MessengerBuilder<S, B>> {
 		languages.resolvers().forEach(options::resolver);
 		placeholders.added().forEach(options::placeholder);
 
-		return new DefaultMessenger<>(platform(), recipients, options.build());
+		return new DefaultMessenger<>(platform(), text(), recipients, options.build());
 	}
 
 	private void install(MessengerOptions.MessengerOptionsBuilder options) {
@@ -162,6 +164,13 @@ public abstract class MessengerBuilder<S, B extends MessengerBuilder<S, B>> {
 	 * @return the format
 	 */
 	protected abstract @NotNull AdventureFormat format();
+
+	/**
+	 * Returns the platform's own text type, which the messenger's worded texts and values are.
+	 *
+	 * @return the platform's text type
+	 */
+	protected abstract @NotNull PlatformText<T> text();
 
 	/**
 	 * Returns the integrations the platform offers.

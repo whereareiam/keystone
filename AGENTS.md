@@ -42,12 +42,16 @@ keystone-integration/
   `Recipient`, over the plugin's own sender type, and hands out `markup(policy)`. Keystone never picks recipients:
   the plugin passes them; `Messenger#recipient(sender)` tells libraries, such as Commandant, how it sees one.
 - `keystone-common` holds the logic; a platform only adapts it through `Platform` (console, log, later tasks) and
-  its `Recipient`s, and picks Semantica's Adventure format through `render/AdventureFormat`. A display is read
-  through classes Jackson binds (`configura/DisplayDocument` and its parts), never by walking nodes by hand. Its
-  test fixtures (`testFixtures`) give every module's tests a platform, recipients that record what they are shown,
-  and a Semantica with English and German texts.
+  its `Recipient`s, picks Semantica's Adventure format through `render/AdventureFormat`, and names its own text type
+  through `render/PlatformText`: a messenger is `Messenger<S, T>` and a markup `Markup<T>`, so what Keystone hands a
+  plugin, and takes from it, is the platform's text (Adventure's `Component`, the game's on NeoForge), never a
+  conversion the plugin makes. A display is read through classes Jackson binds (`configura/DisplayDocument` and its
+  parts), never by walking nodes by hand. Its test fixtures (`testFixtures`) give every module's tests a platform,
+  recipients that record what they are shown, and a Semantica with English and German texts.
 - Keystone's own classes use only Adventure API that versions 4 and 5 share, so one jar serves both; the platform
-  module brings `format-adventure-v4` or `-v5`.
+  module brings `format-adventure-v4` or `-v5`. Only a platform passes Adventure on, the one it runs on; every other
+  module keeps its own (`compileOnly`, never `api` or `compileOnlyApi`), so a plugin compiles against its platform's
+  Adventure. `verifyAdventure`, part of `check`, fails a module that breaks this.
 - An integration is an `Integration`: the plugin it needs by name and what it installs. Its class names none of the
   other plugin's types; the class it installs does. The builder installs it only when the platform reports the
   plugin. No reflection: presence comes from the platform's plugin manager.

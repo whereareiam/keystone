@@ -1,4 +1,4 @@
-package me.whereareiam.keystone.model;
+package me.whereareiam.keystone.common.render;
 
 import me.whereareiam.semantica.Value;
 import net.kyori.adventure.text.Component;
@@ -8,11 +8,11 @@ import org.jetbrains.annotations.NotNull;
 import java.util.Objects;
 
 /**
- * A component a text shows as it is, such as what a player typed, already read with the tags they may use. Keystone
- * hands it to the Adventure of the platform it runs on, so the component keeps its styles, hover and clicks.
+ * A text a display shows as it is, such as what a player typed, as the component Keystone renders with: a messenger
+ * makes it of the platform's own text ({@link me.whereareiam.keystone.Messenger#value(Object)}) and hands it to the
+ * Adventure of the platform it runs on, so it keeps its styles, hover and clicks.
  *
  * @param component the component
- * @see Display#with(String, Component)
  */
 public record AdventureValue(@NotNull Component component) implements Value.Rendered {
 	/**

@@ -8,7 +8,8 @@ dependencies {
     api(libs.semantica.api)
     api(libs.semantica.format.adventure.common)
 
-    compileOnlyApi(libs.bundles.adventure)
+    // Adventure stays Keystone's own: each platform brings the one it runs on, which a plugin then compiles against.
+    compileOnly(libs.bundles.adventure)
 }
 
 dependencies {

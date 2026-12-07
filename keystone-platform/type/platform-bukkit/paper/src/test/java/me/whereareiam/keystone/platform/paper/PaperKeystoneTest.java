@@ -42,7 +42,7 @@ class PaperKeystoneTest {
 		Player player = mock(Player.class);
 		when(player.getUniqueId()).thenReturn(UUID.randomUUID());
 		when(player.locale()).thenReturn(Locale.GERMAN);
-		Messenger<CommandSender> messenger = PaperKeystone.messenger(plugin).semantica(TestSemantica.create()).build();
+		Messenger<CommandSender, Component> messenger = PaperKeystone.messenger(plugin).semantica(TestSemantica.create()).build();
 
 		messenger.send(player, Message.of("greeting").with("player", "Alice"));
 

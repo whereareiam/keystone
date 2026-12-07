@@ -2,6 +2,7 @@ package me.whereareiam.keystone.common.markup;
 
 import me.whereareiam.keystone.Markup;
 import me.whereareiam.keystone.common.fixture.TestFormat;
+import me.whereareiam.keystone.common.render.PlatformText;
 import me.whereareiam.keystone.type.LegacyCode;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import net.kyori.adventure.text.Component;
@@ -24,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 class DefaultMarkupTest {
-	private final Markup colours = new DefaultMarkup(new TestFormat(), TagPolicy.of(TagPolicy.Group.COLOR));
+	private final Markup<Component> colours = new DefaultMarkup<>(new TestFormat(), PlatformText.ADVENTURE, TagPolicy.of(TagPolicy.Group.COLOR));
 
 	@Test
 	void appliesOnlyTheTagsThePolicyAllows() {
@@ -41,7 +42,7 @@ class DefaultMarkupTest {
 
 	@Test
 	void readsTheLegacyCodesTheFilterAccepts() {
-		Markup markup = colours.legacyCodes(code -> code instanceof LegacyCode.NamedColor);
+		Markup<Component> markup = colours.legacyCodes(code -> code instanceof LegacyCode.NamedColor);
 
 		Component read = markup.read("&c&lHi");
 

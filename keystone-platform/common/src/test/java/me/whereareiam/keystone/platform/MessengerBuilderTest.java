@@ -10,10 +10,12 @@ import me.whereareiam.keystone.common.fixture.TestSemantica;
 import me.whereareiam.keystone.common.integration.Installation;
 import me.whereareiam.keystone.common.integration.Integration;
 import me.whereareiam.keystone.common.render.AdventureFormat;
+import me.whereareiam.keystone.common.render.PlatformText;
 import me.whereareiam.keystone.model.Display;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
+import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
 
@@ -52,7 +54,7 @@ class MessengerBuilderTest {
 
 	@Test
 	void integrationsOfPresentPluginsComeBeforeThePluginsOwn() {
-		Messenger<TestRecipient> messenger = new TestBuilder(Set.of("first", "second"))
+		Messenger<TestRecipient, Component> messenger = new TestBuilder(Set.of("first", "second"))
 				.semantica(TestSemantica.create())
 				.languages(languages -> languages.resolver(recipient -> Optional.of(Locale.ENGLISH)))
 				.placeholders(placeholders -> placeholders.add((Placeholders.Text) (recipient, text) -> text.replace("%own%", "own")))
@@ -66,7 +68,7 @@ class MessengerBuilderTest {
 
 	@Test
 	void anIntegrationIsLeftOutWhenItsPluginIsMissingOrItIsDisabled() {
-		Messenger<TestRecipient> messenger = new TestBuilder(Set.of("FIRST", "second"))
+		Messenger<TestRecipient, Component> messenger = new TestBuilder(Set.of("FIRST", "second"))
 				.semantica(TestSemantica.create())
 				.placeholders(placeholders -> placeholders.disable(Second.class))
 				.build();
@@ -78,7 +80,7 @@ class MessengerBuilderTest {
 
 	@Test
 	void languagesCanDisableAnIntegrationToo() {
-		Messenger<TestRecipient> messenger = new TestBuilder(Set.of("first"))
+		Messenger<TestRecipient, Component> messenger = new TestBuilder(Set.of("first"))
 				.semantica(TestSemantica.create())
 				.languages(languages -> languages.disable(First.class))
 				.build();
@@ -90,7 +92,7 @@ class MessengerBuilderTest {
 
 	@Test
 	void appliesThePolicyAndTheHoldRule() {
-		Messenger<TestRecipient> messenger = new TestBuilder(Set.of())
+		Messenger<TestRecipient, Component> messenger = new TestBuilder(Set.of())
 				.semantica(TestSemantica.create())
 				.policy(TagPolicy.of())
 				.hold(recipient -> recipient.name().equals("Held"))
@@ -103,7 +105,7 @@ class MessengerBuilderTest {
 		assertTrue(held.audience().shown().isEmpty());
 	}
 
-	private final class TestBuilder extends MessengerBuilder<TestRecipient, TestBuilder> {
+	private final class TestBuilder extends MessengerBuilder<TestRecipient, Component, TestBuilder> {
 		private final Set<String> plugins;
 
 		private TestBuilder(Set<String> plugins) {
@@ -119,6 +121,11 @@ class MessengerBuilderTest {
 		@Override
 		protected @NotNull AdventureFormat format() {
 			return new TestFormat();
+		}
+
+		@Override
+		protected @NotNull PlatformText<Component> text() {
+			return PlatformText.ADVENTURE;
 		}
 
 		@Override

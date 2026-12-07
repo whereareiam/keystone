@@ -3,7 +3,6 @@ package me.whereareiam.keystone.common.render;
 import me.whereareiam.keystone.Placeholders;
 import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.common.MessengerOptions;
-import me.whereareiam.keystone.model.AdventureValue;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Value;
 import me.whereareiam.semantica.common.Semantica;

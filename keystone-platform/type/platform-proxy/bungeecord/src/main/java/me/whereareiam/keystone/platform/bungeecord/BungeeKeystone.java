@@ -8,12 +8,14 @@ import me.whereareiam.keystone.common.Platform;
 import me.whereareiam.keystone.common.integration.Integration;
 import me.whereareiam.keystone.common.markup.DefaultMarkup;
 import me.whereareiam.keystone.common.render.AdventureFormat;
+import me.whereareiam.keystone.common.render.PlatformText;
 import me.whereareiam.keystone.integration.papiproxybridge.PapiProxyBridgeIntegration;
 import me.whereareiam.keystone.platform.MessengerBuilder;
 import me.whereareiam.keystone.platform.format.AdventureV4Format;
 import me.whereareiam.semantica.Authority;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import net.kyori.adventure.platform.bungeecord.BungeeAudiences;
+import net.kyori.adventure.text.Component;
 import net.md_5.bungee.api.CommandSender;
 import net.md_5.bungee.api.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
@@ -28,7 +30,7 @@ import java.util.function.Function;
  * Adventure and relocates it.
  * <pre>{@code
  * audiences = BungeeAudiences.create(this);
- * Messenger<CommandSender> messenger = BungeeKeystone.messenger(this, audiences)
+ * Messenger<CommandSender, Component> messenger = BungeeKeystone.messenger(this, audiences)
  *         .semantica(semantica)
  *         .build();
  * }</pre>
@@ -70,8 +72,8 @@ public final class BungeeKeystone {
 	 * @param policy the tags players may use
 	 * @return the markup, reading no legacy codes until {@link Markup#legacyCodes(java.util.function.Predicate)}
 	 */
-	public static @NotNull Markup markup(@NotNull TagPolicy policy) {
-		return new DefaultMarkup(new AdventureV4Format(), Objects.requireNonNull(policy, "policy"));
+	public static @NotNull Markup<Component> markup(@NotNull TagPolicy policy) {
+		return new DefaultMarkup<>(new AdventureV4Format(), PlatformText.ADVENTURE, Objects.requireNonNull(policy, "policy"));
 	}
 
 	/**
@@ -100,7 +102,7 @@ public final class BungeeKeystone {
 	 *
 	 * @param <S> the plugin's sender type
 	 */
-	public static final class Builder<S> extends MessengerBuilder<S, Builder<S>> {
+	public static final class Builder<S> extends MessengerBuilder<S, Component, Builder<S>> {
 		private final BungeePlatform platform;
 
 		private Builder(BungeePlatform platform, Function<? super S, ? extends Recipient> recipients) {
@@ -116,6 +118,11 @@ public final class BungeeKeystone {
 		@Override
 		protected @NotNull AdventureFormat format() {
 			return new AdventureV4Format();
+		}
+
+		@Override
+		protected @NotNull PlatformText<Component> text() {
+			return PlatformText.ADVENTURE;
 		}
 
 		@Override

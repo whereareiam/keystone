@@ -3,7 +3,7 @@ package me.whereareiam.keystone;
 import me.whereareiam.keystone.model.Banner;
 import me.whereareiam.keystone.model.Display;
 import me.whereareiam.semantica.Message;
-import net.kyori.adventure.text.Component;
+import me.whereareiam.semantica.Value;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -14,7 +14,7 @@ import org.jetbrains.annotations.NotNull;
  * only shows it. A text for several senders is rendered once for each distinct result, so players who share a
  * language and whose placeholders fill in alike share one rendering.
  * <pre>{@code
- * Messenger<CommandSender> messenger = PaperKeystone.messenger(plugin)
+ * Messenger<CommandSender, Component> messenger = PaperKeystone.messenger(plugin)
  *         .semantica(semantica)
  *         .build();
  * messenger.displays().add("myplugin", dataFolder.resolve("display.yml"));
@@ -25,8 +25,11 @@ import org.jetbrains.annotations.NotNull;
  * }</pre>
  *
  * @param <S> the plugin's sender type, such as Paper's {@code CommandSender} or a plugin's own player type
+ * @param <T> the platform's own text type: Adventure's {@code Component} on Paper, Bukkit, Velocity and BungeeCord, the
+ *            game's {@code net.minecraft.network.chat.Component} on NeoForge. A worded text is one, and so is a text the
+ *            plugin hands a display as a {@linkplain #value(Object) value}; Keystone converts it where it shows it.
  */
-public interface Messenger<S> {
+public interface Messenger<S, T> {
 	/**
 	 * Sends a translated message, shown as its entry in the displays says, or in the chat when it has none.
 	 *
@@ -76,7 +79,7 @@ public interface Messenger<S> {
 	 * @param message   the message with its values
 	 * @return the worded message
 	 */
-	@NotNull Component word(@NotNull Recipient recipient, @NotNull Message message);
+	@NotNull T word(@NotNull Recipient recipient, @NotNull Message message);
 
 	/**
 	 * Words the chat of a display for a recipient without showing it, for a text the plugin puts together itself,
@@ -92,9 +95,21 @@ public interface Messenger<S> {
 	 *
 	 * @param recipient who reads it
 	 * @param display   the display with its values; only its chat parts are worded
-	 * @return the worded chat parts, one per line, or an empty component when the display has no chat part
+	 * @return the worded chat parts, one per line, or an empty text when the display has no chat part
 	 */
-	@NotNull Component word(@NotNull Recipient recipient, @NotNull Display display);
+	@NotNull T word(@NotNull Recipient recipient, @NotNull Display display);
+
+	/**
+	 * Returns a value a display shows as it is, such as what a player typed, already read with the tags they may use.
+	 * It keeps its styles, hover and clicks; the display's tags and placeholders never read into it.
+	 * <pre>{@code
+	 * messenger.send(viewers, messenger.display(messages.chat()).with("message", messenger.value(markup.read(typed))));
+	 * }</pre>
+	 *
+	 * @param text the platform's text
+	 * @return the value, for {@link Display#with(String, Value)}
+	 */
+	@NotNull Value value(@NotNull T text);
 
 	/**
 	 * Returns the display of a translated message, as the display files show it, or its chat alone when they have no

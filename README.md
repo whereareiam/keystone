@@ -52,7 +52,7 @@ public interface EconomyMessages {
 	Message balance(double amount);
 }
 
-Messenger<CommandSender> messenger = PaperKeystone.messenger(plugin)
+Messenger<CommandSender, Component> messenger = PaperKeystone.messenger(plugin)
 		.semantica(semantica)
 		.build();
 
@@ -95,13 +95,17 @@ placeholders fill in alike share one rendering.
 
 Each platform has its own entry class:
 
-| Platform | Messenger | Sender |
-| --- | --- | --- |
-| Paper | `PaperKeystone.messenger(plugin)` | `CommandSender` |
-| Bukkit, Spigot | `BukkitKeystone.messenger(plugin, audiences)` with the plugin's `BukkitAudiences` | `CommandSender` |
-| Velocity | `VelocityKeystone.messenger(server, plugin, logger)` | `CommandSource` |
-| BungeeCord | `BungeeKeystone.messenger(plugin, audiences)` with the plugin's `BungeeAudiences` | `CommandSender` |
-| NeoForge | `NeoForgeKeystone.messenger(logger)` | `CommandSourceStack` |
+| Platform | Messenger | Sender | Text |
+| --- | --- | --- | --- |
+| Paper | `PaperKeystone.messenger(plugin)` | `CommandSender` | Adventure's `Component` |
+| Bukkit, Spigot | `BukkitKeystone.messenger(plugin, audiences)` with the plugin's `BukkitAudiences` | `CommandSender` | Adventure's `Component` |
+| Velocity | `VelocityKeystone.messenger(server, plugin, logger)` | `CommandSource` | Adventure's `Component` |
+| BungeeCord | `BungeeKeystone.messenger(plugin, audiences)` with the plugin's `BungeeAudiences` | `CommandSender` | Adventure's `Component` |
+| NeoForge | `NeoForgeKeystone.messenger(logger)` | `CommandSourceStack` | the game's `net.minecraft.network.chat.Component` |
+
+A messenger is `Messenger<S, T>`: `S` the senders it reaches, `T` the platform's own text type. A text it words and a
+text a markup reads are the platform's text, and the platform's text a display carries is given as one; Keystone
+converts it where it shows it. On NeoForge a worded text goes to the game, or to another mod's screen, as it is.
 
 On Bukkit and BungeeCord the plugin creates its audiences when it enables and closes them when it disables.
 
@@ -121,12 +125,13 @@ messenger.send(player.createCommandSourceStack(), messages.welcome(player.getSco
 ```
 
 A text the mod hands to the game itself, such as the reason a player is disconnected, is worded without being shown:
-`messenger.word(recipient, message)` returns the component in the recipient's languages, with their placeholders and
+`messenger.word(recipient, message)` returns the text in the recipient's languages, with their placeholders and
 the plugin's tag policy; display files play no part. A player still logging in has no command source yet;
 `NeoForgeKeystone.recipient(profile, clientInformation)` stands for them:
 
 ```java
 Component reason = messenger.word(NeoForgeKeystone.recipient(profile, information), messages.refused());
+connection.disconnect(reason);   // the game's own component
 ```
 
 A library that works with the plugin's senders, such as a command framework that keeps cooldowns per player, asks the
@@ -139,7 +144,7 @@ A plugin that keeps its own player type, the same on every platform, builds the 
 once how Keystone sees one of its players:
 
 ```java
-Messenger<GamePlayer> messenger = PaperKeystone.messenger(plugin, player -> new Recipient() {
+Messenger<GamePlayer, Component> messenger = PaperKeystone.messenger(plugin, player -> new Recipient() {
 			public String name() { return player.getName(); }
 			public Optional<UUID> uniqueId() { return Optional.of(player.getUniqueId()); }
 			public Optional<Locale> clientLanguage() { return Optional.ofNullable(player.getLocale()); }
@@ -255,11 +260,11 @@ Component format = messenger.word(                                              
 `messenger.word(recipient, display)` words the chat parts of a display without showing them, for a text the plugin
 puts together itself.
 
-A display carries a component, such as what a player typed, as a value with `with(name, component)`; it is shown as
-it is, with its styles, hover and clicks, and the display's tags and placeholders never read into it:
+A display carries the platform's text, such as what a player typed, as a value made by `messenger.value(text)`; it is
+shown as it is, with its styles, hover and clicks, and the display's tags and placeholders never read into it:
 
 ```java
-Display line = chat.format.about(speaker).with("message", typed);
+Display line = chat.format.about(speaker).with("message", messenger.value(typed));
 ```
 
 An integration is installed when its plugin is enabled before the messenger is built, so list it under `softdepend`.
@@ -304,7 +309,7 @@ The console is never held. At most 256 texts are held per player; past that the 
 `Markup` reads a chat message with only the tags a policy allows, and the legacy codes a filter accepts:
 
 ```java
-Markup markup = PaperKeystone.markup(TagPolicy.of(TagPolicy.Group.COLOR, TagPolicy.Group.DECORATION))
+Markup<Component> markup = PaperKeystone.markup(TagPolicy.of(TagPolicy.Group.COLOR, TagPolicy.Group.DECORATION))
 		.legacyCodes(code -> !(code instanceof LegacyCode.Reset));
 
 Component text = markup.read(typed);
