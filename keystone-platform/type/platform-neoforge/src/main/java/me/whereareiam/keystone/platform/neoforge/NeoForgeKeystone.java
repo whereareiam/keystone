@@ -3,11 +3,13 @@ package me.whereareiam.keystone.platform.neoforge;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import me.whereareiam.keystone.Markup;
+import me.whereareiam.keystone.Messenger;
 import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.common.Platform;
 import me.whereareiam.keystone.common.integration.Integration;
 import me.whereareiam.keystone.common.markup.DefaultMarkup;
 import me.whereareiam.keystone.common.render.AdventureFormat;
+import me.whereareiam.keystone.common.render.PlatformText;
 import me.whereareiam.keystone.integration.intercept.InterceptIntegration;
 import me.whereareiam.keystone.platform.MessengerBuilder;
 import me.whereareiam.keystone.platform.format.AdventureV4Format;
@@ -16,6 +18,7 @@ import me.whereareiam.semantica.format.adventure.TagPolicy;
 import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
 import com.mojang.authlib.GameProfile;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ClientInformation;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.server.ServerLifecycleHooks;
@@ -33,7 +36,9 @@ import java.util.function.Function;
  * When Intercept is loaded, the language a player chose in it comes first.
  * <p>
  * A messenger lives as long as the mod, like Cloud's command manager: the mod builds it when it is constructed, and
- * it sends while a server runs, to that server's command sources and console.
+ * it sends while a server runs, to that server's command sources and console. Its text type is the game's own
+ * {@code net.minecraft.network.chat.Component}: what it words, and what a markup reads, goes to the game or to another
+ * mod's screen as it is, and the game's text a display carries is a {@linkplain Messenger#value(Object) value}.
  * <pre>{@code
  * public MyMod(IEventBus bus) {
  *     messenger = NeoForgeKeystone.messenger(LOGGER)
@@ -80,8 +85,8 @@ public final class NeoForgeKeystone {
 	 * @param policy the tags players may use
 	 * @return the markup, reading no legacy codes until {@link Markup#legacyCodes(java.util.function.Predicate)}
 	 */
-	public static @NotNull Markup markup(@NotNull TagPolicy policy) {
-		return new DefaultMarkup(new AdventureV4Format(), Objects.requireNonNull(policy, "policy"));
+	public static @NotNull Markup<Component> markup(@NotNull TagPolicy policy) {
+		return new DefaultMarkup<>(new AdventureV4Format(), text(), Objects.requireNonNull(policy, "policy"));
 	}
 
 	/**
@@ -107,6 +112,7 @@ public final class NeoForgeKeystone {
 	 * name and client language, and no audience: a text is only worded for it, never shown.
 	 * <pre>{@code
 	 * Component reason = messenger.word(NeoForgeKeystone.recipient(profile, information), messages.refused());
+	 * connection.disconnect(reason);
 	 * }</pre>
 	 *
 	 * @param profile     the player's profile
@@ -115,6 +121,10 @@ public final class NeoForgeKeystone {
 	 */
 	public static @NotNull Recipient recipient(@NotNull GameProfile profile, @NotNull ClientInformation information) {
 		return new ConnectingRecipient(Objects.requireNonNull(profile, "profile"), Objects.requireNonNull(information, "information"));
+	}
+
+	private static GameText text() {
+		return new GameText(ServerLifecycleHooks::getCurrentServer, MinecraftServerAudiences::of);
 	}
 
 	private static NeoForgePlatform platform(Logger logger) {
@@ -126,7 +136,7 @@ public final class NeoForgeKeystone {
 	 *
 	 * @param <S> the mod's sender type
 	 */
-	public static final class Builder<S> extends MessengerBuilder<S, Builder<S>> {
+	public static final class Builder<S> extends MessengerBuilder<S, Component, Builder<S>> {
 		private final NeoForgePlatform platform;
 
 		Builder(NeoForgePlatform platform, Function<? super S, ? extends Recipient> recipients) {
@@ -142,6 +152,11 @@ public final class NeoForgeKeystone {
 		@Override
 		protected @NotNull AdventureFormat format() {
 			return new AdventureV4Format();
+		}
+
+		@Override
+		protected @NotNull PlatformText<Component> text() {
+			return NeoForgeKeystone.text();
 		}
 
 		@Override

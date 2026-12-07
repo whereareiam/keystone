@@ -1,7 +1,6 @@
 package me.whereareiam.keystone;
 
 import me.whereareiam.keystone.type.LegacyCode;
-import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Predicate;
@@ -24,20 +23,22 @@ import java.util.function.Predicate;
  * A code the filter refuses stays exactly as typed. A code becomes a tag before the policy applies, so a filter
  * should accept only codes whose tags the policy allows.
  * <pre>{@code
- * Markup markup = PaperKeystone.markup(TagPolicy.of(TagPolicy.Group.COLOR))
+ * Markup<Component> markup = PaperKeystone.markup(TagPolicy.of(TagPolicy.Group.COLOR))
  *         .legacyCodes(code -> code instanceof LegacyCode.NamedColor);
  *
  * markup.read("&cHello <bold>world");   // red "Hello <bold>world"
  * }</pre>
+ *
+ * @param <T> the platform's own text type, as its messenger's
  */
-public interface Markup {
+public interface Markup<T> {
 	/**
 	 * Reads a text a player wrote.
 	 *
 	 * @param typed the text as written
 	 * @return the text with the tags and legacy codes this markup allows applied
 	 */
-	@NotNull Component read(@NotNull String typed);
+	@NotNull T read(@NotNull String typed);
 
 	/**
 	 * Returns a markup that also reads the legacy codes a filter accepts.
@@ -45,5 +46,5 @@ public interface Markup {
 	 * @param allowed accepts each legacy code that becomes a tag
 	 * @return a new markup with the same policy
 	 */
-	@NotNull Markup legacyCodes(@NotNull Predicate<? super LegacyCode> allowed);
+	@NotNull Markup<T> legacyCodes(@NotNull Predicate<? super LegacyCode> allowed);
 }

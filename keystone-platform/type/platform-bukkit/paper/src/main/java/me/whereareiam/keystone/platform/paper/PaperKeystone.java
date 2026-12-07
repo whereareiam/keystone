@@ -8,6 +8,7 @@ import me.whereareiam.keystone.common.Platform;
 import me.whereareiam.keystone.common.integration.Integration;
 import me.whereareiam.keystone.common.markup.DefaultMarkup;
 import me.whereareiam.keystone.common.render.AdventureFormat;
+import me.whereareiam.keystone.common.render.PlatformText;
 import me.whereareiam.keystone.integration.miniplaceholders.MiniPlaceholdersIntegration;
 import me.whereareiam.keystone.platform.MessengerBuilder;
 import me.whereareiam.keystone.platform.bukkit.common.BukkitIntegrations;
@@ -15,6 +16,7 @@ import me.whereareiam.keystone.platform.bukkit.common.BukkitPresence;
 import me.whereareiam.keystone.platform.format.AdventureV5Format;
 import me.whereareiam.semantica.Authority;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
+import net.kyori.adventure.text.Component;
 import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
@@ -28,7 +30,7 @@ import java.util.function.Function;
  * Keystone on Paper. Senders are Paper's own audiences, a player's client language is {@code Player#locale()},
  * and boss bars are hidden through Paper's asynchronous scheduler, so it also runs on Folia.
  * <pre>{@code
- * Messenger<CommandSender> messenger = PaperKeystone.messenger(plugin)
+ * Messenger<CommandSender, Component> messenger = PaperKeystone.messenger(plugin)
  *         .semantica(semantica)
  *         .build();
  * messenger.displays().add(plugin.getName(), plugin.getDataFolder().toPath().resolve("display.yml"));
@@ -68,8 +70,8 @@ public final class PaperKeystone {
 	 * @param policy the tags players may use
 	 * @return the markup, reading no legacy codes until {@link Markup#legacyCodes(java.util.function.Predicate)}
 	 */
-	public static @NotNull Markup markup(@NotNull TagPolicy policy) {
-		return new DefaultMarkup(new AdventureV5Format(), Objects.requireNonNull(policy, "policy"));
+	public static @NotNull Markup<Component> markup(@NotNull TagPolicy policy) {
+		return new DefaultMarkup<>(new AdventureV5Format(), PlatformText.ADVENTURE, Objects.requireNonNull(policy, "policy"));
 	}
 
 	/**
@@ -94,7 +96,7 @@ public final class PaperKeystone {
 	 *
 	 * @param <S> the plugin's sender type
 	 */
-	public static final class Builder<S> extends MessengerBuilder<S, Builder<S>> {
+	public static final class Builder<S> extends MessengerBuilder<S, Component, Builder<S>> {
 		private final PaperPlatform platform;
 
 		private Builder(PaperPlatform platform, Function<? super S, ? extends Recipient> recipients) {
@@ -110,6 +112,11 @@ public final class PaperKeystone {
 		@Override
 		protected @NotNull AdventureFormat format() {
 			return new AdventureV5Format();
+		}
+
+		@Override
+		protected @NotNull PlatformText<Component> text() {
+			return PlatformText.ADVENTURE;
 		}
 
 		@Override

@@ -6,7 +6,9 @@ import me.whereareiam.keystone.Placeholders;
 import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.common.DefaultMessenger;
 import me.whereareiam.keystone.common.MessengerOptions;
+import me.whereareiam.keystone.common.render.PlatformText;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
+import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Locale;
@@ -18,16 +20,16 @@ import java.util.function.Predicate;
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TestMessenger {
-	public static @NotNull DefaultMessenger<TestRecipient> create(@NotNull TestPlatform platform, @NotNull Placeholders... placeholders) {
+	public static @NotNull DefaultMessenger<TestRecipient, Component> create(@NotNull TestPlatform platform, @NotNull Placeholders... placeholders) {
 		return create(platform, recipient -> false, placeholders);
 	}
 
-	public static @NotNull DefaultMessenger<TestRecipient> create(
+	public static @NotNull DefaultMessenger<TestRecipient, Component> create(
 			@NotNull TestPlatform platform,
 			@NotNull Predicate<Recipient> hold,
 			@NotNull Placeholders... placeholders
 	) {
-		return new DefaultMessenger<>(platform, Function.identity(), options(hold, placeholders));
+		return new DefaultMessenger<>(platform, PlatformText.ADVENTURE, Function.identity(), options(hold, placeholders));
 	}
 
 	public static @NotNull MessengerOptions options(@NotNull Placeholders... placeholders) {

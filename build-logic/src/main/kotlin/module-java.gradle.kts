@@ -84,3 +84,39 @@ publishing {
         }
     }
 }
+
+// Adventure is passed on only by a platform, which brings the one it runs on. Every other module keeps its own
+// (compileOnly, never api or compileOnlyApi), so a plugin compiles against its platform's Adventure, not one Keystone
+// was built with.
+val adventurePlatforms = setOf(
+    "platform-bukkit-bukkit",
+    "platform-bukkit-paper",
+    "platform-proxy-velocity",
+    "platform-proxy-bungeecord",
+    "platform-neoforge",
+)
+val modulePath = project.path
+val passedAdventure = provider {
+    if (project.name in adventurePlatforms) emptyList()
+    else listOf("api", "compileOnlyApi").flatMap { configuration ->
+        configurations.getByName(configuration).dependencies
+            .filter { it.group == "net.kyori" }
+            .map { "$configuration(${it.group}:${it.name})" }
+    }
+}
+
+val verifyAdventure = tasks.register("verifyAdventure") {
+    description = "Fails when a module that is no platform passes Adventure on."
+    group = "verification"
+    inputs.property("passed", passedAdventure)
+
+    doLast {
+        val passed = passedAdventure.get()
+        if (passed.isNotEmpty())
+            throw GradleException("$modulePath passes Adventure on, which only a platform may: ${passed.joinToString()}")
+    }
+}
+
+tasks.named("check") {
+    dependsOn(verifyAdventure)
+}

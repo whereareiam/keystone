@@ -14,7 +14,7 @@ import java.util.UUID;
  * platform's own senders; a plugin that keeps its own player type gives the messenger a function that returns a
  * recipient for it. Language resolvers and placeholders receive the recipient a text is rendered for.
  * <pre>{@code
- * Messenger<SocialismusPlayer> messenger = PaperKeystone.messenger(plugin, player -> new Recipient() {
+ * Messenger<SocialismusPlayer, Component> messenger = PaperKeystone.messenger(plugin, player -> new Recipient() {
  *     public String name() { return player.getUsername(); }
  *     public Optional<UUID> uniqueId() { return Optional.of(player.getUniqueId()); }
  *     public Optional<Locale> clientLanguage() { return Optional.ofNullable(player.getLocale()); }

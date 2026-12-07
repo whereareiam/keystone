@@ -10,6 +10,7 @@ import me.whereareiam.keystone.common.Platform;
 import me.whereareiam.keystone.common.integration.Integration;
 import me.whereareiam.keystone.common.markup.DefaultMarkup;
 import me.whereareiam.keystone.common.render.AdventureFormat;
+import me.whereareiam.keystone.common.render.PlatformText;
 import me.whereareiam.keystone.integration.intercept.InterceptIntegration;
 import me.whereareiam.keystone.integration.miniplaceholders.MiniPlaceholdersIntegration;
 import me.whereareiam.keystone.integration.papiproxybridge.PapiProxyBridgeIntegration;
@@ -17,6 +18,7 @@ import me.whereareiam.keystone.platform.MessengerBuilder;
 import me.whereareiam.keystone.platform.format.AdventureV5Format;
 import me.whereareiam.semantica.Authority;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
+import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 
@@ -28,7 +30,7 @@ import java.util.function.Function;
  * Keystone on Velocity. Command sources are Velocity's own audiences and a player's client language is their
  * effective locale; the console's lines go to the plugin's logger.
  * <pre>{@code
- * Messenger<CommandSource> messenger = VelocityKeystone.messenger(server, this, logger)
+ * Messenger<CommandSource, Component> messenger = VelocityKeystone.messenger(server, this, logger)
  *         .semantica(semantica)
  *         .build();
  * messenger.displays().add("myplugin", dataDirectory.resolve("display.yml"));
@@ -79,8 +81,8 @@ public final class VelocityKeystone {
 	 * @param policy the tags players may use
 	 * @return the markup, reading no legacy codes until {@link Markup#legacyCodes(java.util.function.Predicate)}
 	 */
-	public static @NotNull Markup markup(@NotNull TagPolicy policy) {
-		return new DefaultMarkup(new AdventureV5Format(), Objects.requireNonNull(policy, "policy"));
+	public static @NotNull Markup<Component> markup(@NotNull TagPolicy policy) {
+		return new DefaultMarkup<>(new AdventureV5Format(), PlatformText.ADVENTURE, Objects.requireNonNull(policy, "policy"));
 	}
 
 	/**
@@ -105,7 +107,7 @@ public final class VelocityKeystone {
 	 *
 	 * @param <S> the plugin's sender type
 	 */
-	public static final class Builder<S> extends MessengerBuilder<S, Builder<S>> {
+	public static final class Builder<S> extends MessengerBuilder<S, Component, Builder<S>> {
 		private final ProxyServer server;
 		private final VelocityPlatform platform;
 
@@ -123,6 +125,11 @@ public final class VelocityKeystone {
 		@Override
 		protected @NotNull AdventureFormat format() {
 			return new AdventureV5Format();
+		}
+
+		@Override
+		protected @NotNull PlatformText<Component> text() {
+			return PlatformText.ADVENTURE;
 		}
 
 		@Override

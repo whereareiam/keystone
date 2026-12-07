@@ -6,6 +6,7 @@ import me.whereareiam.keystone.common.fixture.RecordingAudience;
 import me.whereareiam.keystone.common.fixture.TestMessenger;
 import me.whereareiam.keystone.common.fixture.TestPlatform;
 import me.whereareiam.keystone.common.fixture.TestRecipient;
+import me.whereareiam.keystone.common.render.PlatformText;
 import me.whereareiam.keystone.model.Banner;
 import me.whereareiam.keystone.model.Display;
 import me.whereareiam.keystone.Placeholders;
@@ -30,6 +31,7 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -47,7 +49,7 @@ class DefaultMessengerTest {
 	void aMessageFollowsItsDisplayFile() throws IOException {
 		Path file = folder.resolve("display.yml");
 		Files.writeString(file, "cooldown:\n  chat: false\n  actionbar: true\n");
-		Messenger<TestRecipient> messenger = TestMessenger.create(platform);
+		Messenger<TestRecipient, Component> messenger = TestMessenger.create(platform);
 		messenger.displays().add("plugin", file);
 
 		messenger.send(alice, Message.of("cooldown").with("time", 3));
@@ -58,7 +60,7 @@ class DefaultMessengerTest {
 
 	@Test
 	void sendsToSeveralSendersEachInTheirLanguage() {
-		Messenger<TestRecipient> messenger = TestMessenger.create(platform);
+		Messenger<TestRecipient, Component> messenger = TestMessenger.create(platform);
 
 		messenger.send(List.of(alice, bob, platform.console()), Message.of("greeting").with("player", "all"));
 		messenger.send(List.of(alice, bob), Display.chat(Content.of("{@prefix} {n}")).with("n", 1));
@@ -70,7 +72,7 @@ class DefaultMessengerTest {
 
 	@Test
 	void takesThePluginsOwnSenderType() {
-		Messenger<Player> messenger = new DefaultMessenger<>(platform, Player::recipient, TestMessenger.options());
+		Messenger<Player, Component> messenger = new DefaultMessenger<>(platform, PlatformText.ADVENTURE, Player::recipient, TestMessenger.options());
 		Player player = new Player("Carol", new RecordingAudience());
 
 		messenger.send(player, Message.of("greeting").with("player", "Carol"));
@@ -80,7 +82,7 @@ class DefaultMessengerTest {
 
 	@Test
 	void handsOutTheRecipientOfASender() {
-		Messenger<Player> messenger = new DefaultMessenger<>(platform, Player::recipient, TestMessenger.options());
+		Messenger<Player, Component> messenger = new DefaultMessenger<>(platform, PlatformText.ADVENTURE, Player::recipient, TestMessenger.options());
 		Player player = new Player("Carol", new RecordingAudience());
 
 		Recipient recipient = messenger.recipient(player);
@@ -93,7 +95,7 @@ class DefaultMessengerTest {
 	void wordsAMessageForARecipientWithoutShowingIt() throws IOException {
 		Path file = folder.resolve("display.yml");
 		Files.writeString(file, "greeting:\n  chat: false\n  actionbar: true\n");
-		Messenger<TestRecipient> messenger = TestMessenger.create(platform, recipient -> true);
+		Messenger<TestRecipient, Component> messenger = TestMessenger.create(platform, recipient -> true);
 		messenger.displays().add("plugin", file);
 
 		Component worded = messenger.word(alice, Message.of("greeting").with("player", "Alice"));
@@ -107,7 +109,7 @@ class DefaultMessengerTest {
 	@Test
 	void wordsTheChatOfADisplayAboutAPlayerWithoutShowingIt() {
 		Placeholders.Text name = (about, text) -> text.replace("%name%", about.name());
-		Messenger<TestRecipient> messenger = TestMessenger.create(platform, name);
+		Messenger<TestRecipient, Component> messenger = TestMessenger.create(platform, name);
 
 		Display format = Display.of(Chat.of(Content.of("%name% » {message}")), ActionBar.of(Content.of("ignored")))
 				.about(alice)
@@ -120,13 +122,35 @@ class DefaultMessengerTest {
 
 	@Test
 	void aComponentValueIsShownAsItIs() {
-		Messenger<TestRecipient> messenger = TestMessenger.create(platform);
+		Messenger<TestRecipient, Component> messenger = TestMessenger.create(platform);
 		Component typed = Component.text("<red>hi", NamedTextColor.GREEN).clickEvent(ClickEvent.suggestCommand("/msg Alice"));
 
-		Component worded = messenger.word(bob, Display.chat(Content.of("<gray>Alice: {message}")).with("message", typed));
+		Component worded = messenger.word(bob, Display.chat(Content.of("<gray>Alice: {message}")).with("message", messenger.value(typed)));
 
 		assertEquals("Alice: <red>hi", PlainTextComponentSerializer.plainText().serialize(worded));
 		assertEquals(typed, worded.children().getFirst());
+	}
+
+	@Test
+	void wordsInAndTakesThePlatformsOwnText() {
+		PlatformText<String> plain = new PlatformText<>() {
+			@Override
+			public @NotNull String toPlatform(@NotNull Component component) {
+				return PlainTextComponentSerializer.plainText().serialize(component);
+			}
+
+			@Override
+			public @NotNull Component toAdventure(@NotNull String text) {
+				return Component.text(text);
+			}
+		};
+		Messenger<TestRecipient, String> messenger = new DefaultMessenger<>(platform, plain, Function.identity(), TestMessenger.options());
+
+		String greeting = messenger.word(alice, Message.of("greeting").with("player", "Alice"));
+		String chat = messenger.word(alice, Display.chat(Content.of("Bob: {message}")).with("message", messenger.value("<b>hi")));
+
+		assertEquals("Hallo, Alice!", greeting);
+		assertEquals("Bob: <b>hi", chat);
 	}
 
 	@Test
@@ -134,7 +158,7 @@ class DefaultMessengerTest {
 		Path file = folder.resolve("display.yml");
 		Files.writeString(file, "greeting:\n  chat: false\n  actionbar: \"%name%: {@greeting}\"\n");
 		Placeholders.Text name = (about, text) -> text.replace("%name%", about.name());
-		Messenger<TestRecipient> messenger = TestMessenger.create(platform, name);
+		Messenger<TestRecipient, Component> messenger = TestMessenger.create(platform, name);
 		messenger.displays().add("plugin", file);
 
 		messenger.send(bob, messenger.display(Message.of("greeting").with("player", "Bob")).about(alice));
@@ -145,7 +169,7 @@ class DefaultMessengerTest {
 	@Test
 	void holdsUntilReleaseInTheLanguageOfThen() {
 		AtomicBoolean loggedIn = new AtomicBoolean();
-		Messenger<TestRecipient> messenger = TestMessenger.create(platform, recipient -> !loggedIn.get());
+		Messenger<TestRecipient, Component> messenger = TestMessenger.create(platform, recipient -> !loggedIn.get());
 
 		messenger.send(alice, Message.of("greeting").with("player", "one"));
 		messenger.send(alice, Message.of("greeting").with("player", "two"));
@@ -161,7 +185,7 @@ class DefaultMessengerTest {
 
 	@Test
 	void discardDropsWhatWasHeld() {
-		Messenger<TestRecipient> messenger = TestMessenger.create(platform, recipient -> true);
+		Messenger<TestRecipient, Component> messenger = TestMessenger.create(platform, recipient -> true);
 
 		messenger.send(alice, Message.of("prefix"));
 		messenger.discard(alice);
