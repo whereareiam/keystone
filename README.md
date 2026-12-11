@@ -31,7 +31,8 @@ or the server ships.
 On NeoForge, the mod nests adventure-platform-neoforge (a mod of its own) and Keystone's NeoForge platform, Adventure
 and Semantica as jars in jar, unrelocated: adventure-platform-neoforge 6.0.1 nests Adventure 4.17, Semantica's format
 needs 4.25 or later, and NeoForge loads the highest version any mod nests, so it runs on the Adventure Keystone brings.
-Keystone's NeoForge jar is a game library (`FMLModType: GAMELIBRARY`), loaded where it sees Minecraft. Minecraft 1.21.1
+Keystone's NeoForge jar and its Intercept integration are game libraries (`FMLModType: GAMELIBRARY`), loaded where
+they see Minecraft and Intercept. Minecraft 1.21.1
 ships an older ICU4J than Semantica's, so the mod nests Semantica's ICU4J too.
 
 ## Send a text
