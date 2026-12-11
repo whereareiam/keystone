@@ -58,9 +58,12 @@ keystone-integration/
   plugin. No reflection: presence comes from the platform's plugin manager.
 - A new platform joins the group it shares code with; a group gets its `common/` once two members share something.
 - The NeoForge platform compiles against Minecraft through ModDevGradle, whose settings plugin puts the repositories
-  of Minecraft and NeoForge in `settings.gradle.kts`. Its jar is a game library (`FMLModType: GAMELIBRARY`); its tests
-  run inside NeoForge (`unitTest`), as the test mod `keystone_test`, so that Minecraft's types initialise, and mock
-  adventure-platform's audiences. Its Adventure is 4.26.1 (`adventure-neoforge`): Semantica's format for Adventure 4
+  of Minecraft and NeoForge in `settings.gradle.kts`. NeoForge loads a jar that names no type of its own in its
+  plugin layer, which reads neither Minecraft nor the mods; so every jar the platform brings whose classes refer to
+  them, the platform's own and `integration-intercept`, is a game library (`FMLModType: GAMELIBRARY`) through the
+  `neoforge-game-library` convention. `verifyGameLibraries`, part of the platform's `check`, fails a jar that refers
+  to them without it. Its tests run inside NeoForge (`unitTest`), as the test mod `keystone_test`, so that
+  Minecraft's types initialise, and mock adventure-platform's audiences. Its Adventure is 4.26.1 (`adventure-neoforge`): Semantica's format for Adventure 4
   needs 4.25, above the 4.17 adventure-platform-neoforge 6.0.1 nests.
 - Artifacts are published as `me.whereareiam:keystone-<project>`, such as `keystone-api` or
   `keystone-platform-bukkit-paper`.

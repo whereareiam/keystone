@@ -1,5 +1,10 @@
+import org.gradle.api.artifacts.component.ProjectComponentIdentifier
+import java.util.jar.JarFile
+
 plugins {
     id("module-java")
+    // It refers to Minecraft's classes: NeoForge loads it in the game's layer, also when a mod nests it.
+    id("neoforge-game-library")
     // ModDevGradle, on the build's classpath through its settings plugin (settings.gradle.kts)
     id("net.neoforged.moddev")
 }
@@ -46,17 +51,53 @@ configurations.configureEach {
     }
 }
 
-// It refers to Minecraft's classes: NeoForge loads it in the game's layer, also when a mod nests it.
-tasks.jar {
-    manifest {
-        attributes("FMLModType" to "GAMELIBRARY")
-    }
-}
-
 // Minecraft 1.21.1 pins an older ICU4J than Semantica's; the tests run on Semantica's, as the mod that nests it does.
 configurations.matching { it.name.startsWith("test") }.configureEach {
     resolutionStrategy.eachDependency {
         if (requested.group == "com.ibm.icu" && requested.name == "icu4j")
             useVersion(libs.versions.icu4j.get())
     }
+}
+
+// NeoForge loads a jar that names no type of its own in its plugin layer, which reads neither the game nor the mods;
+// a Keystone jar this platform brings whose classes refer to them must be a game library (neoforge-game-library).
+// The packages are those of the game and of the mods Keystone's jars use: Minecraft, NeoForge, adventure-platform-neoforge
+// and Intercept.
+val gamePackages = listOf("net/minecraft/", "com/mojang/", "net/neoforged/", "net/kyori/adventure/platform/", "me/whereareiam/intercept/")
+val keystoneJars = files(
+    tasks.jar,
+    configurations.runtimeClasspath.map { classpath ->
+        classpath.incoming.artifactView {
+            // Only Keystone's own jars count; the game's pins (ICU4J) need not resolve here.
+            lenient(true)
+            componentFilter { it is ProjectComponentIdentifier }
+        }.files
+    },
+)
+
+val verifyGameLibraries = tasks.register("verifyGameLibraries") {
+    description = "Fails when a Keystone jar on NeoForge refers to the game's or a mod's classes but is no game library."
+    group = "verification"
+    inputs.files(keystoneJars)
+
+    doLast {
+        val wrong = keystoneJars.files.filter { it.isFile }.mapNotNull { file ->
+            JarFile(file).use { jar ->
+                val gameLibrary = jar.manifest?.mainAttributes?.getValue("FMLModType") == "GAMELIBRARY"
+                val refers = jar.entries().asSequence()
+                    .filter { it.name.endsWith(".class") }
+                    .map { String(jar.getInputStream(it).readAllBytes(), Charsets.ISO_8859_1) }
+                    .flatMap { constants -> gamePackages.filter { it in constants } }
+                    .toSortedSet()
+                if (refers.isNotEmpty() && !gameLibrary) "${file.name} (${refers.joinToString()})" else null
+            }
+        }
+        if (wrong.isNotEmpty())
+            throw GradleException("These jars refer to the game's or a mod's classes but are no game library " +
+                    "(apply neoforge-game-library): ${wrong.joinToString()}")
+    }
+}
+
+tasks.named("check") {
+    dependsOn(verifyGameLibraries)
 }
