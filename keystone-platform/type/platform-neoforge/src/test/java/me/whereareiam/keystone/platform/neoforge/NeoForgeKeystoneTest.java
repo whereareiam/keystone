@@ -6,17 +6,9 @@ import me.whereareiam.keystone.integration.intercept.InterceptIntegration;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.platform.modcommon.AdventureCommandSourceStack;
 import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
-import net.minecraft.commands.CommandSource;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.HumanoidArm;
-import net.minecraft.world.entity.player.ChatVisiblity;
-import net.minecraft.world.phys.Vec2;
-import net.minecraft.world.phys.Vec3;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 
@@ -49,8 +41,8 @@ class NeoForgeKeystoneTest {
 		UUID id = UUID.randomUUID();
 		ServerPlayer player = mock(ServerPlayer.class);
 		when(player.getUUID()).thenReturn(id);
-		when(player.clientInformation()).thenReturn(information("de_de"));
-		CommandSourceStack source = source(player, "Alice");
+		when(player.clientInformation()).thenReturn(GameFixtures.information("de_de"));
+		CommandSourceStack source = GameFixtures.player(server, player, "Alice");
 		AdventureCommandSourceStack audience = mock(AdventureCommandSourceStack.class);
 		when(audiences.audience(source)).thenReturn(audience);
 
@@ -66,15 +58,15 @@ class NeoForgeKeystoneTest {
 	@Test
 	void aLanguageThatIsNoLocaleIsNone() {
 		ServerPlayer player = mock(ServerPlayer.class);
-		when(player.clientInformation()).thenReturn(information("??"));
-		CommandSourceStack source = source(player, "Alice");
+		when(player.clientInformation()).thenReturn(GameFixtures.information("??"));
+		CommandSourceStack source = GameFixtures.player(server, player, "Alice");
 
 		assertTrue(platform.recipient(source).clientLanguage().isEmpty());
 	}
 
 	@Test
 	void theServerItselfIsTheConsole() {
-		when(server.createCommandSourceStack()).thenReturn(source(server, "Server"));
+		when(server.createCommandSourceStack()).thenReturn(GameFixtures.console(server, "Server"));
 
 		Recipient console = platform.console();
 
@@ -86,7 +78,7 @@ class NeoForgeKeystoneTest {
 
 	@Test
 	void aSourceThatIsNoPlayerHasNoIdAndIsNoConsole() {
-		Recipient recipient = platform.recipient(source(CommandSource.NULL, "@"));
+		Recipient recipient = platform.recipient(GameFixtures.nobody(server, "@"));
 
 		assertFalse(recipient.isConsole());
 		assertTrue(recipient.uniqueId().isEmpty());
@@ -132,21 +124,12 @@ class NeoForgeKeystoneTest {
 	void aPlayerLoggingInHasTheirIdTheirClientsLanguageAndNoAudience() {
 		UUID id = UUID.randomUUID();
 
-		Recipient recipient = NeoForgeKeystone.recipient(new GameProfile(id, "Alice"), information("de_de"));
+		Recipient recipient = NeoForgeKeystone.recipient(new GameProfile(id, "Alice"), GameFixtures.information("de_de"));
 
 		assertEquals("Alice", recipient.name());
 		assertEquals(Optional.of(id), recipient.uniqueId());
 		assertEquals(Optional.of(Locale.GERMANY), recipient.clientLanguage());
 		assertSame(Audience.empty(), recipient.audience());
 		assertFalse(recipient.isConsole());
-	}
-
-	private static ClientInformation information(String language) {
-		return new ClientInformation(language, 8, ChatVisiblity.FULL, true, 0, HumanoidArm.RIGHT, false, true);
-	}
-
-	private CommandSourceStack source(CommandSource sender, String name) {
-		Entity entity = sender instanceof Entity self ? self : null;
-		return new CommandSourceStack(sender, Vec3.ZERO, Vec2.ZERO, null, 4, name, Component.literal(name), server, entity);
 	}
 }

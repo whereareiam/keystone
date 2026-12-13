@@ -52,7 +52,10 @@ jobs:
 
       - uses: whereareiam/devops/primitive/setup/gradle@v3
         with:
-          toolchain-versions: "21"
+          # NeoForge's lines from Minecraft 26.1 compile and test on Java 25, every other module on 21.
+          toolchain-versions: |
+            21
+            25
 
       - name: Build and test
         env:

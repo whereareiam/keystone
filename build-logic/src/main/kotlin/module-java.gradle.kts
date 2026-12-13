@@ -93,11 +93,12 @@ val adventurePlatforms = setOf(
     "platform-bukkit-paper",
     "platform-proxy-velocity",
     "platform-proxy-bungeecord",
-    "platform-neoforge",
 )
+// and every line of the NeoForge platform, such as platform-neoforge-26-1
+val adventurePlatform = project.name in adventurePlatforms || project.name.startsWith("platform-neoforge-")
 val modulePath = project.path
 val passedAdventure = provider {
-    if (project.name in adventurePlatforms) emptyList()
+    if (adventurePlatform) emptyList()
     else listOf("api", "compileOnlyApi").flatMap { configuration ->
         configurations.getByName(configuration).dependencies
             .filter { it.group == "net.kyori" }
