@@ -22,12 +22,12 @@ final class ConnectingRecipient implements Recipient {
 
 	@Override
 	public @NotNull String name() {
-		return profile.getName();
+		return GameProfiles.name(profile);
 	}
 
 	@Override
 	public @NotNull Optional<UUID> uniqueId() {
-		return Optional.of(profile.getId());
+		return Optional.of(GameProfiles.id(profile));
 	}
 
 	@Override
