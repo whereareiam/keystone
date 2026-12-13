@@ -12,7 +12,6 @@ import me.whereareiam.keystone.common.render.AdventureFormat;
 import me.whereareiam.keystone.common.render.PlatformText;
 import me.whereareiam.keystone.integration.intercept.InterceptIntegration;
 import me.whereareiam.keystone.platform.MessengerBuilder;
-import me.whereareiam.keystone.platform.format.AdventureV4Format;
 import me.whereareiam.semantica.Authority;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
@@ -31,7 +30,7 @@ import java.util.function.Function;
 
 /**
  * Keystone on a NeoForge server, the dedicated one or the one inside a client. Texts reach command sources through
- * adventure-platform-neoforge, which the mod ships as a nested jar together with the Adventure this module brings;
+ * the adventure-platform-neoforge of the server's Minecraft version, which this line brings with its Adventure;
  * a player's client language is the one their client reports, and the console's lines go to the mod's logger.
  * When Intercept is loaded, the language a player chose in it comes first.
  * <p>
@@ -86,7 +85,7 @@ public final class NeoForgeKeystone {
 	 * @return the markup, reading no legacy codes until {@link Markup#legacyCodes(java.util.function.Predicate)}
 	 */
 	public static @NotNull Markup<Component> markup(@NotNull TagPolicy policy) {
-		return new DefaultMarkup<>(new AdventureV4Format(), text(), Objects.requireNonNull(policy, "policy"));
+		return new DefaultMarkup<>(NeoForgeFormat.create(), text(), Objects.requireNonNull(policy, "policy"));
 	}
 
 	/**
@@ -103,7 +102,7 @@ public final class NeoForgeKeystone {
 	 * @return Semantica's {@code AdventureAuthority} of the platform's Adventure
 	 */
 	public static @NotNull Authority authority() {
-		return new AdventureV4Format().authority();
+		return NeoForgeFormat.create().authority();
 	}
 
 	/**
@@ -151,7 +150,7 @@ public final class NeoForgeKeystone {
 
 		@Override
 		protected @NotNull AdventureFormat format() {
-			return new AdventureV4Format();
+			return NeoForgeFormat.create();
 		}
 
 		@Override

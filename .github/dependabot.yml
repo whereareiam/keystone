@@ -9,6 +9,13 @@ updates:
     open-pull-requests-limit: 10
     labels:
       - "dependencies"
+    ignore:
+      # Each NeoForge line stays on the NeoForge and adventure-platform-neoforge of its Minecraft version, which a
+      # minor or major update leaves.
+      - dependency-name: "net.neoforged:neoforge"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: "net.kyori:adventure-platform-neoforge"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
   - package-ecosystem: "github-actions"
     directory: "/"

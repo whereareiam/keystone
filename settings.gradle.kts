@@ -13,7 +13,8 @@ pluginManagement {
 }
 
 // The repositories of Minecraft and NeoForge, which the NeoForge platform compiles against; declared here because
-// the settings' repositories are preferred over a project's.
+// the settings' repositories are preferred over a project's. Its version is ModDevGradle's (moddev in
+// gradle/libs.versions.toml), which build-logic configures.
 plugins {
     id("net.neoforged.moddev.repositories") version "2.0.148"
 }
@@ -57,8 +58,13 @@ project(":platform-proxy-velocity").projectDir = file("keystone-platform/type/pl
 include(":platform-proxy-bungeecord")
 project(":platform-proxy-bungeecord").projectDir = file("keystone-platform/type/platform-proxy/bungeecord")
 
-include(":platform-neoforge")
-project(":platform-neoforge").projectDir = file("keystone-platform/type/platform-neoforge")
+// The NeoForge platform, one project per Minecraft version it is built for, each a folder of line/ named after the
+// version, such as :platform-neoforge-26-1 in line/26.1.
+file("keystone-platform/type/platform-neoforge/line").listFiles { file -> file.isDirectory }!!.sorted().forEach { line ->
+    val name = "platform-neoforge-" + line.name.replace('.', '-')
+    include(":$name")
+    project(":$name").projectDir = line
+}
 
 include(":integration-placeholderapi")
 project(":integration-placeholderapi").projectDir = file("keystone-integration/integration-placeholderapi")

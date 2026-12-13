@@ -25,8 +25,9 @@ keystone-platform/
     platform-proxy/
       velocity/               Velocity's own Adventure, Adventure 5 format  :platform-proxy-velocity
       bungeecord/             adventure-platform-bungeecord, Adventure 4    :platform-proxy-bungeecord
-    platform-neoforge/        adventure-platform-neoforge, Adventure 4      :platform-neoforge
-                              (ModDevGradle, NeoForge 1.21.1)
+    platform-neoforge/        adventure-platform-neoforge, built per        :platform-neoforge-1-21-1
+                              Minecraft version: line/1.21.1 to line/26.3    ... :platform-neoforge-26-3
+                              (ModDevGradle)
 keystone-integration/
   integration-placeholderapi/   text placeholders, Bukkit and Paper        :integration-placeholderapi
   integration-papiproxybridge/  text placeholders, proxies                 :integration-papiproxybridge
@@ -58,19 +59,31 @@ keystone-integration/
   plugin. No reflection: presence comes from the platform's plugin manager.
 - A new platform joins the group it shares code with; a group gets its `common/` once two members share something.
 - The NeoForge platform compiles against Minecraft through ModDevGradle, whose settings plugin puts the repositories
-  of Minecraft and NeoForge in `settings.gradle.kts`. NeoForge loads a jar that names no type of its own in its
-  plugin layer, which reads neither Minecraft nor the mods; so every jar the platform brings whose classes refer to
-  them, the platform's own and `integration-intercept`, is a game library (`FMLModType: GAMELIBRARY`) through the
-  `neoforge-game-library` convention. `verifyGameLibraries`, part of the platform's `check`, fails a jar that refers
-  to them without it. Its tests run inside NeoForge (`unitTest`), as the test mod `keystone_test`, so that
-  Minecraft's types initialise, and mock adventure-platform's audiences. Its Adventure is 4.26.1 (`adventure-neoforge`): Semantica's format for Adventure 4
-  needs 4.25, above the 4.17 adventure-platform-neoforge 6.0.1 nests.
+  of Minecraft and NeoForge in `settings.gradle.kts`. It is built once per Minecraft version, since each needs its own
+  adventure-platform-neoforge: a folder of `line/` named after the version is a project (`:platform-neoforge-26-1`,
+  published as `keystone-platform-neoforge-26.1`) whose build file calls `neoForgeLine(...)` (`neoforge-line`
+  convention, `NeoForgeLine.kt`) with the line's Java, Adventure and parts. Every line compiles the shared
+  `src/main` and `src/test` and the parts of `src/` it names, each named after the first version it serves:
+  `v1_21_1` and `v1_21_9` hold the game's API that changed (`GameProfiles`) and the tests' game objects
+  (`GameFixtures`), `v26_3` only the tests' objects, and `adventure4` or `adventure5` the line's Semantica format
+  (`NeoForgeFormat`). Code that every line shares goes in `src/main`; a part holds only what differs. NeoForge and
+  adventure-platform-neoforge come from the catalog under the line's version (`neoforge-26-1`,
+  `adventure-platform-neoforge-26-1`); Dependabot updates them only within their line. A new Minecraft version is a
+  new folder of `line/`, its two catalog versions, and a part when the game's API changed.
+- NeoForge loads a jar that names no type of its own as a library, which reads neither Minecraft nor the mods; so
+  every jar a line brings whose classes refer to them, the line's own and `integration-intercept`, is a game library
+  (`FMLModType: GAMELIBRARY`) through the `neoforge-game-library` convention. `verifyGameLibraries`, part of each
+  line's `check`, fails a jar that refers to them without it. Its tests run inside NeoForge (`unitTest`), as the test
+  mod `keystone_test`, so that Minecraft's types initialise, and mock adventure-platform's audiences. A line on
+  Adventure 4 (up to 26.1) brings Adventure 4.26.1 (`adventure-neoforge`): Semantica's format for Adventure 4 needs
+  4.25, above the Adventure adventure-platform-neoforge nests. From 26.2 the lines run on Keystone's Adventure 5.
 - Artifacts are published as `me.whereareiam:keystone-<project>`, such as `keystone-api` or
   `keystone-platform-bukkit-paper`.
 
 ## Build and test
 
-- `./gradlew test build` builds everything and runs the tests; Java 21, whichever Java runs Gradle.
+- `./gradlew test build` builds everything and runs the tests; Java 21, whichever Java runs Gradle, and Java 25 for
+  NeoForge's lines from 26.1.
 - `VERSION=<version> ./gradlew publishToMavenLocal` lets a plugin build against a local version.
 - Semantica comes from the registry, as a release or a development build (such as `0.0.1-dev.61+e30438f`); `gradle/libs.versions.toml`
   names it.
