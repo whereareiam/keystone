@@ -1,6 +1,7 @@
 package me.whereareiam.keystone.common.display;
 
 import me.whereareiam.keystone.Displays;
+import me.whereareiam.keystone.Parts;
 import me.whereareiam.keystone.common.configura.Conditions;
 import me.whereareiam.keystone.model.Display;
 import me.whereareiam.semantica.Content;
@@ -27,10 +28,11 @@ public final class DisplayLayers implements Displays {
 	/**
 	 * Creates the display files of a messenger.
 	 *
+	 * @param parts      the kinds of parts the entries may have
 	 * @param conditions read the {@code requires} of the entries' parts
 	 */
-	public DisplayLayers(@NotNull Conditions conditions) {
-		this.reader = new DisplayFile(Objects.requireNonNull(conditions, "conditions"));
+	public DisplayLayers(@NotNull Parts parts, @NotNull Conditions conditions) {
+		this.reader = new DisplayFile(Objects.requireNonNull(parts, "parts"), Objects.requireNonNull(conditions, "conditions"));
 	}
 
 	@Override

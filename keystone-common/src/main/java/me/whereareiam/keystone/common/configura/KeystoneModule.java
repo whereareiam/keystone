@@ -1,6 +1,8 @@
 package me.whereareiam.keystone.common.configura;
 
 import com.fasterxml.jackson.databind.module.SimpleModule;
+import me.whereareiam.keystone.Parts;
+import me.whereareiam.keystone.common.part.DefaultParts;
 import me.whereareiam.keystone.model.Display;
 import me.whereareiam.semantica.Content;
 import org.jetbrains.annotations.NotNull;
@@ -48,11 +50,23 @@ public final class KeystoneModule extends SimpleModule {
 	 * @param conditions read the {@code requires} of a display's parts
 	 */
 	public KeystoneModule(@NotNull Conditions conditions) {
+		this(conditions, new DefaultParts());
+	}
+
+	/**
+	 * Creates the module for displays that may have parts of added kinds, such as a dialog.
+	 *
+	 * @param conditions read the {@code requires} of a display's parts
+	 * @param parts      the kinds of parts, such as those of the plugin's messenger: {@code messenger.parts()}
+	 */
+	public KeystoneModule(@NotNull Conditions conditions, @NotNull Parts parts) {
 		super("Keystone");
+
+		DisplayFormat format = new DisplayFormat(Objects.requireNonNull(parts, "parts"), Objects.requireNonNull(conditions, "conditions"));
 
 		addSerializer(Content.class, new ContentSerializer());
 		addDeserializer(Content.class, new ContentDeserializer());
-		addSerializer(Display.class, new DisplaySerializer());
-		addDeserializer(Display.class, new DisplayDeserializer(Objects.requireNonNull(conditions, "conditions")));
+		addSerializer(Display.class, new DisplaySerializer(format));
+		addDeserializer(Display.class, new DisplayDeserializer(format));
 	}
 }

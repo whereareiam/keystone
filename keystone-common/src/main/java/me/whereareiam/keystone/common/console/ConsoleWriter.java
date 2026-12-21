@@ -1,30 +1,29 @@
 package me.whereareiam.keystone.common.console;
 
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.keystone.Parts;
 import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.common.Platform;
 import me.whereareiam.keystone.common.render.TextRenderer;
 import me.whereareiam.keystone.model.Banner;
 import me.whereareiam.keystone.model.Display;
-import me.whereareiam.keystone.type.part.ActionBar;
-import me.whereareiam.keystone.type.part.BossBar;
-import me.whereareiam.keystone.type.part.Chat;
 import me.whereareiam.keystone.type.part.Part;
-import me.whereareiam.keystone.type.part.Sound;
-import me.whereareiam.keystone.type.part.Title;
+import me.whereareiam.keystone.type.part.PartKind;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Value;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.List;
 import java.util.Map;
 
 /**
- * Writes texts for the console to the plugin's log, with ANSI colours: the text of each part, a title with its
- * subtitle, and no sound.
+ * Writes texts for the console to the plugin's log, with ANSI colours: the texts of each part, a title with its
+ * subtitle, and nothing for a part without text, such as a sound.
  */
 @RequiredArgsConstructor
 public final class ConsoleWriter {
 	private final TextRenderer renderer;
+	private final Parts parts;
 	private final Platform platform;
 	private final AnsiSerializer ansi = new AnsiSerializer();
 
@@ -40,17 +39,7 @@ public final class ConsoleWriter {
 		for (Part part : display.getParts()) {
 			if (!part.getCondition().holds(console)) continue;
 
-			switch (part) {
-				case Chat chat -> write(console, chat.getText(), values, about);
-				case ActionBar bar -> write(console, bar.getText(), values, about);
-				case Title title -> {
-					write(console, title.getTitle(), values, about);
-					if (!title.getSubtitle().getSource().isEmpty()) write(console, title.getSubtitle(), values, about);
-				}
-				case BossBar bar -> write(console, bar.getText(), values, about);
-				case Sound ignored -> {
-				}
-			}
+			for (Content text : texts(parts.of(part), part)) write(console, text, values, about);
 		}
 	}
 
@@ -70,5 +59,9 @@ public final class ConsoleWriter {
 	private void write(Recipient console, Content content, Map<String, Value> values, Recipient about) {
 		String text = ansi.serialize(renderer.render(content, values, about, console));
 		for (String line : text.split("\n", -1)) platform.log(line);
+	}
+
+	private static <P extends Part> List<Content> texts(PartKind<P, ?> kind, Part part) {
+		return kind.texts(kind.part().cast(part));
 	}
 }

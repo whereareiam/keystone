@@ -3,6 +3,7 @@ package me.whereareiam.keystone.common.console;
 import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.common.fixture.TestMessenger;
 import me.whereareiam.keystone.common.fixture.TestPlatform;
+import me.whereareiam.keystone.common.part.DefaultParts;
 import me.whereareiam.keystone.common.render.TextRenderer;
 import me.whereareiam.keystone.model.Banner;
 import me.whereareiam.keystone.model.Display;
@@ -25,7 +26,7 @@ class ConsoleWriterTest {
 
 	private final TestPlatform platform = new TestPlatform();
 	private final Recipient console = platform.console();
-	private final ConsoleWriter writer = new ConsoleWriter(new TextRenderer(TestMessenger.options()), platform);
+	private final ConsoleWriter writer = new ConsoleWriter(new TextRenderer(TestMessenger.options()), new DefaultParts(), platform);
 
 	@Test
 	void writesInTheFallbackLanguageWithAnsi() {

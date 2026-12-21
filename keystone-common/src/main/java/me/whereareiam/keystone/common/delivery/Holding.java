@@ -2,71 +2,81 @@ package me.whereareiam.keystone.common.delivery;
 
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.keystone.Recipient;
-import me.whereareiam.keystone.model.Display;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 /**
- * Holds the texts of players a rule says to hold, such as before they log in, until they are released or
- * discarded. At most {@value #LIMIT} texts are held per player; past that the oldest is dropped. Recipients without
- * a unique id, such as the console, are never held.
+ * Keeps what a player is not shown yet: the sends a rule says to hold, such as before they log in, until they are
+ * released, and the parts whose kind says they cannot see them yet, until they are tried again. Recipients without a
+ * unique id, such as the console, are never held.
  */
 @RequiredArgsConstructor
 public final class Holding {
-	static final int LIMIT = 256;
-
-	private final Map<UUID, Deque<Display>> held = new ConcurrentHashMap<>();
+	private final HeldQueue<Sending> held = new HeldQueue<>();
+	private final HeldQueue<Waiting> waiting = new HeldQueue<>();
 	private final Predicate<Recipient> rule;
 
 	/**
-	 * Holds a display for a recipient when the rule says so.
+	 * Holds a send for a recipient when the rule says so, until it is released or taken down.
 	 *
 	 * @param recipient the recipient
-	 * @param display   the display with its values
+	 * @param sending   the send
 	 * @return whether it is held, and so not shown now
 	 */
-	public boolean hold(@NotNull Recipient recipient, @NotNull Display display) {
+	boolean hold(@NotNull Recipient recipient, @NotNull Sending sending) {
 		Optional<UUID> uniqueId = recipient.uniqueId();
 		if (uniqueId.isEmpty() || !rule.test(recipient)) return false;
 
-		Deque<Display> queue = held.computeIfAbsent(uniqueId.get(), ignored -> new ArrayDeque<>());
-		synchronized (queue) {
-			if (queue.size() >= LIMIT) queue.removeFirst();
-			queue.addLast(display);
-		}
+		held.add(uniqueId.get(), sending);
+		sending.showing().add(() -> held.drop(uniqueId.get(), sending));
 
 		return true;
 	}
 
 	/**
-	 * Stops holding a player's texts.
+	 * Keeps a part a recipient cannot see yet, until it is tried again or taken down.
 	 *
-	 * @param uniqueId the player's unique id
-	 * @return the texts held, oldest first
+	 * @param recipient the recipient
+	 * @param part      the part and the send it belongs to
 	 */
-	public @NotNull List<Display> release(@NotNull UUID uniqueId) {
-		Deque<Display> queue = held.remove(uniqueId);
-		if (queue == null) return List.of();
-
-		synchronized (queue) {
-			return List.copyOf(queue);
-		}
+	void await(@NotNull Recipient recipient, @NotNull Waiting part) {
+		recipient.uniqueId().ifPresent(uniqueId -> {
+			waiting.add(uniqueId, part);
+			part.sending().showing().add(() -> waiting.drop(uniqueId, part));
+		});
 	}
 
 	/**
-	 * Drops a player's held texts.
+	 * Stops holding a player's sends.
+	 *
+	 * @param uniqueId the player's unique id
+	 * @return the sends held, oldest first
+	 */
+	@NotNull List<Sending> release(@NotNull UUID uniqueId) {
+		return held.take(uniqueId);
+	}
+
+	/**
+	 * Takes the parts waiting for a player.
+	 *
+	 * @param uniqueId the player's unique id
+	 * @return the parts, oldest first
+	 */
+	@NotNull List<Waiting> retry(@NotNull UUID uniqueId) {
+		return waiting.take(uniqueId);
+	}
+
+	/**
+	 * Drops everything kept for a player.
 	 *
 	 * @param uniqueId the player's unique id
 	 */
-	public void discard(@NotNull UUID uniqueId) {
-		held.remove(uniqueId);
+	void discard(@NotNull UUID uniqueId) {
+		held.take(uniqueId);
+		waiting.take(uniqueId);
 	}
 }

@@ -301,6 +301,76 @@ Without conditions, a part with `requires` is refused when its file is read, nam
 conditions holds them until it is closed: `display.close()` when the plugin reads it again; Keystone closes those of
 display files itself. A boss bar's `progress` is a number it stays at, or `{from, to}` it moves between.
 
+## Take a text down
+
+`send` returns a `Showing`. Closing it takes down what is still up, such as a boss bar, and drops what is still held or
+waits for the player; a chat line stays. Keep it for a text that ends with something else, and ignore it otherwise:
+
+```java
+Showing prompt = messenger.send(player, messages.password());
+
+prompt.close();   // the player logged in
+```
+
+## Add a kind of part
+
+Chat, action bar, title, boss bar and sound are kinds of parts, and a plugin or addon adds its own. A `PartKind` says
+the name a display file writes, how the part is read and written, and how it is shown; its part implements `Part`:
+
+```java
+public final class DialogKind implements PartKind<DialogPart, String> {
+	public String name() { return "dialog"; }
+	public Class<DialogPart> part() { return DialogPart.class; }
+	public Class<String> document() { return String.class; }                          // dialog: login
+
+	public Optional<DialogPart> read(String layout, Message own) {
+		return Optional.of(DialogPart.of(layout, Content.of(own)));
+	}
+
+	public String write(DialogPart part) { return part.getLayout(); }
+	public List<Content> texts(DialogPart part) { return List.of(part.getText()); }   // for the console
+
+	public Function<Viewer, Outcome> show(DialogPart part, Stage stage) {
+		return viewer -> {
+			if (!dialogs.supports(viewer.recipient())) return Outcome.unsupported(Chat.of(part.getText()));
+			if (!dialogs.ready(viewer.recipient())) return Outcome.notYet();
+
+			return Outcome.shown(dialogs.open(viewer.recipient(), part.getLayout(), viewer.text(part.getText())));
+		};
+	}
+}
+```
+
+`own` is the message of the display file's entry, and `null` in a config, where a part has no message of its own. The
+kind answers for each viewer what became of the part:
+
+| Outcome | What Keystone does |
+| --- | --- |
+| `shown()` | nothing more: the part goes away by itself |
+| `shown(close)` | runs `close` when the `Showing` is closed |
+| `notYet()` | keeps the part and asks the kind again at `messenger.retry(player)`, such as when the client has joined a world |
+| `unsupported(parts)` | shows the other parts in its place, except those of a kind the display shows the player anyway |
+
+An addon adds the kind before the display file that names it, and takes both away in the opposite order:
+
+```java
+messenger.parts().add("dialogs", new DialogKind(dialogs));
+messenger.displays().add("dialogs", folder.resolve("display.yml"));
+
+messenger.displays().remove("dialogs");
+messenger.parts().remove("dialogs");
+```
+
+```yaml
+credential.password:
+  chat: false
+  dialog: login
+```
+
+`requires` works on every kind; a part written as one value then has it as `text`:
+`dialog: { text: login, requires: [...] }`. For `Display` fields of a config, give the module the messenger's kinds:
+`new KeystoneModule(conditions, messenger.parts())`. Sending a part whose kind was not added is refused.
+
 ## Languages
 
 A recipient's languages are, in order: the language the player chose in Intercept, when Intercept runs on Paper,
@@ -329,7 +399,7 @@ PaperKeystone.messenger(plugin)
 		.build();
 
 messenger.release(player);   // after login
-messenger.discard(player);   // when they leave without logging in
+messenger.discard(player);   // when they leave; also drops parts waiting for a retry
 ```
 
 The console is never held. At most 256 texts are held per player; past that the oldest is dropped.

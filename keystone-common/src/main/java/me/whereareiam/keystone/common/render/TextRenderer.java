@@ -1,5 +1,7 @@
 package me.whereareiam.keystone.common.render;
 
+import lombok.AccessLevel;
+import lombok.RequiredArgsConstructor;
 import me.whereareiam.keystone.Placeholders;
 import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.common.MessengerOptions;
@@ -57,37 +59,19 @@ public final class TextRenderer {
 	}
 
 	/**
-	 * Renders a text for each recipient.
+	 * Starts to render the texts of one send. Its recipients share what comes out alike, as long as they are rendered
+	 * through the same rendering.
 	 *
-	 * @param content    the text, which may reference translated messages
-	 * @param values     the values its arguments and references see
-	 * @param about      the player whose placeholders fill the text, or {@code null} for each recipient's own
-	 * @param recipients the recipients
-	 * @return the component of each recipient, in the recipients' order
+	 * @param values the values the texts' arguments and references see
+	 * @param about  the player whose placeholders fill the texts, or {@code null} for each recipient's own
+	 * @return renders the texts
 	 */
-	public @NotNull List<Component> render(
-			@NotNull Content content,
-			@NotNull Map<String, ? extends Value> values,
-			@Nullable Recipient about,
-			@NotNull List<Recipient> recipients
-	) {
-		Map<String, Value> exchanged = exchange(values);
-		List<TagResolver> resolvers = tags.stream().map(Placeholders.Tags::resolver).toList();
-		Map<List<Locale>, ResolvedMessage> resolved = new HashMap<>();
-		Map<ResolvedMessage, Component> rendered = new HashMap<>();
-
-		List<Component> components = new ArrayList<>(recipients.size());
-		for (Recipient recipient : recipients) {
-			ResolvedMessage message = resolved.computeIfAbsent(languages.resolve(recipient), chain -> semantica.resolve(content, exchanged, chain));
-			ResolvedMessage filled = fill(message, about != null ? about : recipient);
-			components.add(rendered.computeIfAbsent(filled, shown -> format.render(policy, shown, UnaryOperator.identity(), resolvers)));
-		}
-
-		return components;
+	public @NotNull Rendering start(@NotNull Map<String, ? extends Value> values, @Nullable Recipient about) {
+		return new Rendering(exchange(values), tags.stream().map(Placeholders.Tags::resolver).toList(), about);
 	}
 
 	/**
-	 * Renders a text for one recipient.
+	 * Renders one text for one recipient.
 	 *
 	 * @param content   the text, which may reference translated messages
 	 * @param values    the values its arguments and references see
@@ -101,7 +85,7 @@ public final class TextRenderer {
 			@Nullable Recipient about,
 			@NotNull Recipient recipient
 	) {
-		return render(content, values, about, List.of(recipient)).getFirst();
+		return start(values, about).render(content, recipient);
 	}
 
 	// A component a display carries becomes the value the platform's Adventure renders.
@@ -146,5 +130,35 @@ public final class TextRenderer {
 		for (Placeholders.Text placeholders : texts) text = placeholders.fill(about, text);
 
 		return text;
+	}
+
+	/**
+	 * Renders the texts of one send, keeping what recipients share. A part may render from another thread later.
+	 */
+	@RequiredArgsConstructor(access = AccessLevel.PRIVATE)
+	public final class Rendering {
+		private final Map<Source, ResolvedMessage> resolved = new HashMap<>();
+		private final Map<ResolvedMessage, Component> rendered = new HashMap<>();
+		private final Map<String, Value> values;
+		private final List<TagResolver> resolvers;
+		private final @Nullable Recipient about;
+
+		/**
+		 * Renders a text for a recipient.
+		 *
+		 * @param content   the text, which may reference translated messages
+		 * @param recipient the recipient
+		 * @return the component
+		 */
+		public synchronized @NotNull Component render(@NotNull Content content, @NotNull Recipient recipient) {
+			Source source = new Source(content, languages.resolve(recipient));
+			ResolvedMessage message = resolved.computeIfAbsent(source, text -> semantica.resolve(text.content(), values, text.languages()));
+			ResolvedMessage filled = fill(message, about != null ? about : recipient);
+
+			return rendered.computeIfAbsent(filled, shown -> format.render(policy, shown, UnaryOperator.identity(), resolvers));
+		}
+	}
+
+	private record Source(@NotNull Content content, @NotNull List<Locale> languages) {
 	}
 }

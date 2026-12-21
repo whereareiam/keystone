@@ -36,8 +36,8 @@ keystone-integration/
 ```
 
 - `keystone-api` is what plugins compile against: `Messenger`, `Recipient`, `Displays`, `Markup`, `Placeholders`,
-  `LanguageResolver`, `model/` (`Display`, `Banner`), `type/` (`LegacyCode`, and the sealed `Part`s in
-  `type/part/`) and `exception/`. Public API: every change is compatibility-sensitive and needs complete Javadocs.
+  `LanguageResolver`, `model/` (`Display`, `Banner`), `type/` (`LegacyCode`, and in `type/part/` the `Part`s and the
+  `PartKind` contract) and `exception/`. Public API: every change is compatibility-sensitive and needs complete Javadocs.
 - A platform's entry class (`PaperKeystone`, `BukkitKeystone`, `VelocityKeystone`, `BungeeKeystone`,
   `NeoForgeKeystone`) starts a messenger over the platform's senders or, given a function that returns a
   `Recipient`, over the plugin's own sender type, and hands out `markup(policy)`. Keystone never picks recipients:
@@ -46,9 +46,13 @@ keystone-integration/
   its `Recipient`s, picks Semantica's Adventure format through `render/AdventureFormat`, and names its own text type
   through `render/PlatformText`: a messenger is `Messenger<S, T>` and a markup `Markup<T>`, so what Keystone hands a
   plugin, and takes from it, is the platform's text (Adventure's `Component`, the game's on NeoForge), never a
-  conversion the plugin makes. A display is read through classes Jackson binds (`configura/DisplayDocument` and its
-  parts), never by walking nodes by hand. Its test fixtures (`testFixtures`) give every module's tests a platform,
+  conversion the plugin makes. A display is read through classes Jackson binds (`configura/DisplayDocument` and the
+  document of each kind), never by walking nodes by hand. Its test fixtures (`testFixtures`) give every module's tests a platform,
   recipients that record what they are shown, and a Semantica with English and German texts.
+- Every part, Keystone's own too, is read, written, worded for the console and shown by its `PartKind`
+  (`keystone-common`'s `part/`). Delivery, the console and display files ask `Parts` for the kind and never name a
+  part: no `switch` or `instanceof` over parts there. `Messenger#word(recipient, display)` alone is about `Chat`.
+  `verifyParts`, part of `check`, fails one that does.
 - Keystone's own classes use only Adventure API that versions 4 and 5 share, so one jar serves both; the platform
   module brings `format-adventure-v4` or `-v5`. Only a platform passes Adventure on, the one it runs on; every other
   module keeps its own (`compileOnly`, never `api` or `compileOnlyApi`), so a plugin compiles against its platform's

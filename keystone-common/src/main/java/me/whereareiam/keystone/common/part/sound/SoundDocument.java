@@ -1,4 +1,4 @@
-package me.whereareiam.keystone.common.configura;
+package me.whereareiam.keystone.common.part.sound;
 
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -10,6 +10,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
+import me.whereareiam.keystone.common.part.Names;
 import me.whereareiam.keystone.type.part.Sound;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound.Source;
@@ -24,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
  */
 @Getter
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonPropertyOrder({"name", "source", "volume", "pitch", "requires"})
+@JsonPropertyOrder({"name", "source", "volume", "pitch"})
 @Builder(access = AccessLevel.PRIVATE)
 public final class SoundDocument {
 	private static final Sound DEFAULTS = Sound.of(Key.key("ui.button.click"));
@@ -35,22 +36,19 @@ public final class SoundDocument {
 	private final @Nullable Source source;
 	private final @Nullable Float volume;
 	private final @Nullable Float pitch;
-	private final @Nullable JsonNode requires;
 
 	@JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
 	static @NotNull SoundDocument read(
 			@JsonProperty(value = "name", required = true) @NotNull String name,
 			@JsonProperty("source") @Nullable String source,
 			@JsonProperty("volume") @Nullable Float volume,
-			@JsonProperty("pitch") @Nullable Float pitch,
-			@JsonProperty("requires") @Nullable JsonNode requires
+			@JsonProperty("pitch") @Nullable Float pitch
 	) {
 		return builder()
 				.name(key(name))
 				.source(source == null ? null : Names.of(source, Source.NAMES))
 				.volume(volume)
 				.pitch(pitch)
-				.requires(requires)
 				.build();
 	}
 
@@ -65,7 +63,6 @@ public final class SoundDocument {
 				.source(sound.getSource() == DEFAULTS.getSource() ? null : sound.getSource())
 				.volume(sound.getVolume() == DEFAULTS.getVolume() ? null : sound.getVolume())
 				.pitch(sound.getPitch() == DEFAULTS.getPitch() ? null : sound.getPitch())
-				.requires(WrittenCondition.of(sound.getCondition()))
 				.build();
 	}
 

@@ -3,8 +3,10 @@ package me.whereareiam.keystone.common.display;
 import com.fasterxml.jackson.databind.JsonNode;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
+import me.whereareiam.keystone.Parts;
 import me.whereareiam.keystone.common.configura.Conditions;
 import me.whereareiam.keystone.common.configura.DisplayDocument;
+import me.whereareiam.keystone.common.configura.DisplayFormat;
 import me.whereareiam.keystone.common.configura.KeystoneModule;
 import me.whereareiam.keystone.exception.DisplayFileException;
 import me.whereareiam.keystone.model.Display;
@@ -27,19 +29,20 @@ import java.util.Map;
  * }</pre>
  */
 final class DisplayFile {
-	private final Conditions conditions;
+	private final DisplayFormat format;
 	private final Configura configura;
 
 	/**
 	 * Creates the reader.
 	 *
+	 * @param parts      the kinds of parts an entry may have
 	 * @param conditions read the {@code requires} of an entry's parts
 	 */
-	DisplayFile(@NotNull Conditions conditions) {
-		this.conditions = conditions;
+	DisplayFile(@NotNull Parts parts, @NotNull Conditions conditions) {
+		this.format = new DisplayFormat(parts, conditions);
 		this.configura = Configura.builder()
 				.format(Format.YAML)
-				.module(new KeystoneModule(conditions))
+				.module(new KeystoneModule(conditions, parts))
 				.build();
 	}
 
@@ -82,7 +85,9 @@ final class DisplayFile {
 		if (!node.isObject()) throw new DisplayFileException(path, key, "an entry is a map of parts, such as chat: false and actionbar: true", null);
 
 		try {
-			return configura.mapper().treeToValue(node, DisplayDocument.class).toEntry(key, conditions);
+			DisplayDocument document = configura.mapper().treeToValue(node, DisplayDocument.class);
+
+			return format.readEntry(document, key, configura.mapper());
 		} catch (Exception exception) {
 			throw new DisplayFileException(path, key, exception.getMessage(), exception);
 		}

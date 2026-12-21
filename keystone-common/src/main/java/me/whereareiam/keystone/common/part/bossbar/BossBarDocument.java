@@ -1,4 +1,4 @@
-package me.whereareiam.keystone.common.configura;
+package me.whereareiam.keystone.common.part.bossbar;
 
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -11,7 +11,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
+import me.whereareiam.keystone.common.part.Names;
+import me.whereareiam.keystone.common.part.PartText;
 import me.whereareiam.keystone.type.part.BossBar;
+import me.whereareiam.semantica.Message;
 import net.kyori.adventure.bossbar.BossBar.Color;
 import net.kyori.adventure.bossbar.BossBar.Overlay;
 import org.jetbrains.annotations.NotNull;
@@ -22,7 +25,7 @@ import java.util.Map;
 
 /**
  * A boss bar as written: its text alone, or a map with {@code text}, {@code color}, {@code overlay},
- * {@code progress}, {@code seconds} and {@code requires}. Settings left out keep a boss bar's defaults. Its
+ * {@code progress} and {@code seconds}. Settings left out keep a boss bar's defaults. Its
  * {@code progress} is a number it stays at, or {@code {from, to}} it moves between while it is shown.
  * <pre>{@code
  * bossbar: { text: "<green>/vote", color: green, seconds: 10, progress: { from: 1, to: 0 } }
@@ -30,7 +33,7 @@ import java.util.Map;
  */
 @Getter
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonPropertyOrder({"text", "color", "overlay", "progress", "seconds", "requires"})
+@JsonPropertyOrder({"text", "color", "overlay", "progress", "seconds"})
 @Builder(access = AccessLevel.PRIVATE)
 public final class BossBarDocument {
 	private static final BossBar DEFAULTS = BossBar.of(me.whereareiam.semantica.Content.of(""));
@@ -42,7 +45,6 @@ public final class BossBarDocument {
 	private final @Nullable Overlay overlay;
 	private final @Nullable Progress progress;
 	private final @Nullable Double seconds;
-	private final @Nullable JsonNode requires;
 
 	@JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
 	static @NotNull BossBarDocument read(
@@ -50,8 +52,7 @@ public final class BossBarDocument {
 			@JsonProperty("color") @Nullable String color,
 			@JsonProperty("overlay") @Nullable String overlay,
 			@JsonProperty("progress") @Nullable Progress progress,
-			@JsonProperty("seconds") @Nullable Double seconds,
-			@JsonProperty("requires") @Nullable JsonNode requires
+			@JsonProperty("seconds") @Nullable Double seconds
 	) {
 		return builder()
 				.text(text)
@@ -59,7 +60,6 @@ public final class BossBarDocument {
 				.overlay(overlay == null ? null : Names.of(overlay, Overlay.NAMES))
 				.progress(progress)
 				.seconds(seconds)
-				.requires(requires)
 				.build();
 	}
 
@@ -80,7 +80,6 @@ public final class BossBarDocument {
 				.overlay(bar.getOverlay() == DEFAULTS.getOverlay() ? null : bar.getOverlay())
 				.progress(Progress.of(bar))
 				.seconds(bar.getDuration().equals(DEFAULTS.getDuration()) ? null : bar.getDuration().toMillis() / 1000D)
-				.requires(WrittenCondition.of(bar.getCondition()))
 				.build();
 	}
 
@@ -99,10 +98,10 @@ public final class BossBarDocument {
 		throw new IllegalArgumentException("unknown field " + name + "; a boss bar has text, color, overlay, progress, seconds and requires");
 	}
 
-	@Nullable BossBar toPart(@Nullable String key) {
+	@Nullable BossBar toPart(@Nullable Message own) {
 		if (text != null && !text.isShown()) return null;
 
-		BossBar.BossBarBuilder bar = BossBar.builder().text(PartText.content(text, key, "a boss bar"));
+		BossBar.BossBarBuilder bar = BossBar.builder().text(PartText.content(text, own, "a boss bar"));
 		if (color != null) bar.color(color);
 		if (overlay != null) bar.overlay(overlay);
 		if (progress != null) bar.progress(progress.from()).progressTo(progress.to());

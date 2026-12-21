@@ -24,8 +24,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * The parts one text is shown as: chat, action bar, title, boss bar and sound, with the values its texts see. It is
- * immutable: {@code with} returns a new display.
+ * The parts one text is shown as: chat, action bar, title, boss bar, sound and those of added kinds, with the
+ * values its texts see. It is immutable: {@code with} returns a new display.
  * <p>
  * The display file, {@code display.yml}, holds one for each translated message shown as more than chat; a config
  * holds one wherever an admin decides how a text is shown, such as an announcement. Both are written the same way,

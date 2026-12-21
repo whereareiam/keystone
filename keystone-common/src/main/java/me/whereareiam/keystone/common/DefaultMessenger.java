@@ -4,11 +4,13 @@ import lombok.Getter;
 import lombok.experimental.Accessors;
 import me.whereareiam.keystone.Messenger;
 import me.whereareiam.keystone.Recipient;
+import me.whereareiam.keystone.Showing;
 import me.whereareiam.keystone.common.console.ConsoleWriter;
 import me.whereareiam.keystone.common.delivery.Delivery;
 import me.whereareiam.keystone.common.delivery.Holding;
 import me.whereareiam.keystone.common.display.DisplayLayers;
 import me.whereareiam.keystone.common.render.AdventureValue;
+import me.whereareiam.keystone.common.part.DefaultParts;
 import me.whereareiam.keystone.common.render.PlatformText;
 import me.whereareiam.keystone.common.render.TextRenderer;
 import me.whereareiam.keystone.model.Banner;
@@ -39,10 +41,11 @@ public final class DefaultMessenger<S, T> implements Messenger<S, T> {
 	private final Function<? super S, ? extends Recipient> recipients;
 	private final PlatformText<T> text;
 	private final TextRenderer renderer;
-	private final Holding holding;
 	private final ConsoleWriter console;
 	private final Delivery delivery;
 
+	@Getter
+	private final DefaultParts parts;
 	@Getter
 	private final DisplayLayers displays;
 
@@ -64,31 +67,31 @@ public final class DefaultMessenger<S, T> implements Messenger<S, T> {
 
 		this.recipients = Objects.requireNonNull(recipients, "recipients");
 		this.text = Objects.requireNonNull(text, "text");
-		this.displays = new DisplayLayers(options.getConditions());
+		this.parts = new DefaultParts();
+		this.displays = new DisplayLayers(parts, options.getConditions());
 		this.renderer = renderer;
-		this.holding = new Holding(options.getHold());
-		this.console = new ConsoleWriter(renderer, platform);
-		this.delivery = new Delivery(renderer, holding, console, platform);
+		this.console = new ConsoleWriter(renderer, parts, platform);
+		this.delivery = new Delivery(renderer, parts, new Holding(options.getHold()), console, platform);
 	}
 
 	@Override
-	public void send(@NotNull S sender, @NotNull Message message) {
-		delivery.send(List.of(recipient(sender)), displays.of(message));
+	public @NotNull Showing send(@NotNull S sender, @NotNull Message message) {
+		return delivery.send(List.of(recipient(sender)), displays.of(message));
 	}
 
 	@Override
-	public void send(@NotNull Iterable<? extends S> senders, @NotNull Message message) {
-		delivery.send(recipients(senders), displays.of(message));
+	public @NotNull Showing send(@NotNull Iterable<? extends S> senders, @NotNull Message message) {
+		return delivery.send(recipients(senders), displays.of(message));
 	}
 
 	@Override
-	public void send(@NotNull S sender, @NotNull Display display) {
-		delivery.send(List.of(recipient(sender)), display);
+	public @NotNull Showing send(@NotNull S sender, @NotNull Display display) {
+		return delivery.send(List.of(recipient(sender)), display);
 	}
 
 	@Override
-	public void send(@NotNull Iterable<? extends S> senders, @NotNull Display display) {
-		delivery.send(recipients(senders), display);
+	public @NotNull Showing send(@NotNull Iterable<? extends S> senders, @NotNull Display display) {
+		return delivery.send(recipients(senders), display);
 	}
 
 	@Override
@@ -127,14 +130,17 @@ public final class DefaultMessenger<S, T> implements Messenger<S, T> {
 
 	@Override
 	public void release(@NotNull S sender) {
-		Recipient recipient = recipient(sender);
-		recipient.uniqueId().ifPresent(uniqueId -> holding.release(uniqueId)
-				.forEach(display -> delivery.show(List.of(recipient), display)));
+		delivery.release(recipient(sender));
+	}
+
+	@Override
+	public void retry(@NotNull S sender) {
+		delivery.retry(recipient(sender));
 	}
 
 	@Override
 	public void discard(@NotNull S sender) {
-		recipient(sender).uniqueId().ifPresent(holding::discard);
+		delivery.discard(recipient(sender));
 	}
 
 	@Override

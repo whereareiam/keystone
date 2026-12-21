@@ -37,7 +37,7 @@ class TextRendererTest {
 
 	@Test
 	void rendersInTheRecipientsLanguage() {
-		List<Component> rendered = renderer().render(Content.of("{@greeting}"), Map.of("player", Value.text("all")), null, List.of(german, english));
+		List<Component> rendered = render(renderer().start(Map.of("player", Value.text("all")), null), Content.of("{@greeting}"), List.of(german, english));
 
 		assertEquals(List.of("Hallo, all!", "Hello, all!"), rendered.stream().map(TextRendererTest::plain).toList());
 	}
@@ -53,7 +53,7 @@ class TextRendererTest {
 				.fallback(Locale.ENGLISH)
 				.build());
 
-		List<Component> rendered = renderer.render(Content.of("[{@greeting}]"), Map.of("player", Value.text("all")), null, List.of(german, english));
+		List<Component> rendered = render(renderer.start(Map.of("player", Value.text("all")), null), Content.of("[{@greeting}]"), List.of(german, english));
 
 		assertEquals(List.of("[Willkommen im Netzwerk]", "[Hello, all!]"), rendered.stream().map(TextRendererTest::plain).toList());
 	}
@@ -105,7 +105,7 @@ class TextRendererTest {
 	void recipientsWithTheSameResultShareOneRendering() {
 		Recipient carol = TestRecipient.player("Carol", Locale.ENGLISH);
 
-		List<Component> rendered = renderer().render(Content.of("{@greeting}"), Map.of("player", Value.text("all")), null, List.of(english, german, carol));
+		List<Component> rendered = render(renderer().start(Map.of("player", Value.text("all")), null), Content.of("{@greeting}"), List.of(english, german, carol));
 
 		assertEquals(2, format.renders);
 		assertSame(rendered.get(0), rendered.get(2));
@@ -117,8 +117,8 @@ class TextRendererTest {
 		Placeholders.Text online = (recipient, text) -> text.replace("%online%", "12");
 		Recipient carol = TestRecipient.player("Carol", Locale.ENGLISH);
 
-		List<Component> named = renderer(name, online).render(Content.of("Hi %name%"), Map.of(), null, List.of(english, carol));
-		List<Component> shared = renderer(name, online).render(Content.of("%online% online"), Map.of(), null, List.of(english, carol));
+		List<Component> named = render(renderer(name, online).start(Map.of(), null), Content.of("Hi %name%"), List.of(english, carol));
+		List<Component> shared = render(renderer(name, online).start(Map.of(), null), Content.of("%online% online"), List.of(english, carol));
 
 		assertEquals(List.of("Hi Bob", "Hi Carol"), named.stream().map(TextRendererTest::plain).toList());
 		assertSame(shared.get(0), shared.get(1));
@@ -131,11 +131,15 @@ class TextRendererTest {
 		Recipient alice = TestRecipient.player("Alice", Locale.GERMAN);
 		Recipient carol = TestRecipient.player("Carol", Locale.ENGLISH);
 
-		List<Component> rendered = renderer(name).render(Content.of("%name%: {@greeting}"), Map.of("player", Value.text("all")), alice, List.of(english, german, carol));
+		List<Component> rendered = render(renderer(name).start(Map.of("player", Value.text("all")), alice), Content.of("%name%: {@greeting}"), List.of(english, german, carol));
 
 		assertEquals(List.of("Alice: Hello, all!", "Alice: Hallo, all!", "Alice: Hello, all!"), rendered.stream().map(TextRendererTest::plain).toList());
 		assertSame(rendered.get(0), rendered.get(2));
 		assertEquals(2, format.renders);
+	}
+
+	private static List<Component> render(TextRenderer.Rendering rendering, Content content, List<Recipient> recipients) {
+		return recipients.stream().map(recipient -> rendering.render(content, recipient)).toList();
 	}
 
 	private TextRenderer renderer(Placeholders... placeholders) {
