@@ -348,7 +348,7 @@ kind answers for each viewer what became of the part:
 | --- | --- |
 | `shown()` | nothing more: the part goes away by itself |
 | `shown(close)` | runs `close` when the `Showing` is closed |
-| `notYet()` | keeps the part and asks the kind again at `messenger.retry(player)`, such as when the client has joined a world |
+| `notYet()` | keeps the part and asks the kind again at `messenger.retry(player)`, such as when the client has changed servers |
 | `unsupported(parts)` | shows the other parts in its place, except those of a kind the display shows the player anyway |
 
 An addon adds the kind before the display file that names it, and takes both away in the opposite order:
@@ -403,6 +403,29 @@ messenger.discard(player);   // when they leave; also drops parts waiting for a 
 ```
 
 The console is never held. At most 256 texts are held per player; past that the oldest is dropped.
+
+## Show a part once the client can
+
+The rule holds a whole text. When a client can show some parts of it and not others, such as a dialog but no chat on
+the loading screen, the plugin's own `Recipient` says which kinds it sees now. The other parts wait, and `retry` shows
+them:
+
+```java
+public final class GameRecipient implements Recipient {
+	// name(), uniqueId(), clientLanguage() and audience() as above
+
+	@Override
+	public boolean sees(PartKind<?, ?> kind) {
+		return player.isInWorld() || kind.part() == DialogPart.class;
+	}
+}
+
+messenger.retry(player);     // the player joined a world
+messenger.discard(player);   // the player left
+```
+
+A recipient sees every kind unless it says otherwise. The console is never asked. At most 256 parts wait per player;
+past that the oldest is dropped, and a recipient without a unique id never gets a part it could not see.
 
 ## What players write
 

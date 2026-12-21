@@ -42,6 +42,9 @@ keystone-integration/
   `NeoForgeKeystone`) starts a messenger over the platform's senders or, given a function that returns a
   `Recipient`, over the plugin's own sender type, and hands out `markup(policy)`. Keystone never picks recipients:
   the plugin passes them; `Messenger#recipient(sender)` tells libraries, such as Commandant, how it sees one.
+- What a player is not shown now is kept in one of two ways: the builder's `hold` rule keeps whole texts until
+  `release`, and a part waits until `retry` when its recipient does not see its kind (`Recipient#sees`) or the kind
+  answers `notYet`.
 - `keystone-common` holds the logic; a platform only adapts it through `Platform` (console, log, later tasks) and
   its `Recipient`s, picks Semantica's Adventure format through `render/AdventureFormat`, and names its own text type
   through `render/PlatformText`: a messenger is `Messenger<S, T>` and a markup `Markup<T>`, so what Keystone hands a
