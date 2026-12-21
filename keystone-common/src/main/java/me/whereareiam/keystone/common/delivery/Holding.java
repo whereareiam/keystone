@@ -11,7 +11,7 @@ import java.util.function.Predicate;
 
 /**
  * Keeps what a player is not shown yet: the sends a rule says to hold, such as before they log in, until they are
- * released, and the parts whose kind says they cannot see them yet, until they are tried again. Recipients without a
+ * released, and the parts they cannot see yet, as they or the part's kind say, until they are tried again. Recipients without a
  * unique id, such as the console, are never held.
  */
 @RequiredArgsConstructor

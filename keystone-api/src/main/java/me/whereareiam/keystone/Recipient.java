@@ -1,5 +1,6 @@
 package me.whereareiam.keystone;
 
+import me.whereareiam.keystone.type.part.PartKind;
 import net.kyori.adventure.audience.Audience;
 import org.jetbrains.annotations.NotNull;
 
@@ -59,5 +60,24 @@ public interface Recipient {
 	 */
 	default boolean isConsole() {
 		return false;
+	}
+
+	/**
+	 * Returns whether the recipient's client can show parts of a kind now. A part it cannot show yet waits and is
+	 * shown at the next {@link Messenger#retry(Object) retry}, while the other parts of the same text are shown at
+	 * once, such as a dialog on the loading screen, where a client shows no chat.
+	 * <pre>{@code
+	 * public boolean sees(PartKind<?, ?> kind) {
+	 *     return player.isInWorld() || kind.part() == DialogPart.class;
+	 * }
+	 * }</pre>
+	 * A kind that knows itself when its parts can be seen answers
+	 * {@link PartKind.Outcome#notYet() not yet} instead. The console is never asked.
+	 *
+	 * @param kind the kind of the part
+	 * @return {@code true}, unless the recipient says otherwise
+	 */
+	default boolean sees(@NotNull PartKind<?, ?> kind) {
+		return true;
 	}
 }

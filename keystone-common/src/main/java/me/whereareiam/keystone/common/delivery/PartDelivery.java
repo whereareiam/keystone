@@ -45,16 +45,19 @@ final class PartDelivery {
 
 	// The kinds tried before are those the part stands in for, so two kinds never stand in for each other in turn.
 	private void show(Part part, List<Recipient> recipients, Set<PartKind<?, ?>> tried) {
-		List<Recipient> seeing = recipients.stream().filter(recipient -> part.getCondition().holds(recipient)).toList();
-		if (seeing.isEmpty()) return;
+		List<Recipient> addressed = recipients.stream().filter(recipient -> part.getCondition().holds(recipient)).toList();
+		if (addressed.isEmpty()) return;
 
 		PartKind<?, ?> kind = parts.of(part);
 		Set<PartKind<?, ?>> trying = new HashSet<>(tried);
 		trying.add(kind);
 
+		List<Recipient> viewers = keepUnseen(kind, part, addressed);
+		if (viewers.isEmpty()) return;
+
 		Map<Part, List<Recipient>> instead = new LinkedHashMap<>();
 		Function<Viewer, Outcome> show = start(kind, part);
-		for (Recipient recipient : seeing) {
+		for (Recipient recipient : viewers) {
 			switch (show.apply(new RenderedViewer(recipient, rendering))) {
 				case Outcome.Shown shown -> {
 					if (shown.close() != null) sending.showing().add(shown.close());
@@ -67,7 +70,19 @@ final class PartDelivery {
 			}
 		}
 
-		instead.forEach((other, viewers) -> show(other, viewers, trying));
+		instead.forEach((other, others) -> show(other, others, trying));
+	}
+
+	// Keeps the part for those who cannot see its kind now and returns the others. The kind is not started for the
+	// first, so nothing it does for a part, such as hiding a boss bar later, begins before they see it.
+	private List<Recipient> keepUnseen(PartKind<?, ?> kind, Part part, List<Recipient> recipients) {
+		List<Recipient> seeing = new ArrayList<>(recipients.size());
+		for (Recipient recipient : recipients) {
+			if (recipient.sees(kind)) seeing.add(recipient);
+			else holding.await(recipient, new Waiting(sending, part));
+		}
+
+		return seeing;
 	}
 
 	private boolean isCovered(Part other, Recipient recipient, Set<PartKind<?, ?>> tried) {

@@ -143,7 +143,8 @@ public interface Messenger<S, T> {
 	void release(@NotNull S sender);
 
 	/**
-	 * Shows again the parts the sender could not see when they were sent, because their kind answered
+	 * Shows again the parts the sender could not see when they were sent, because the recipient did not
+	 * {@linkplain Recipient#sees see} their kind, such as chat on the loading screen, or the kind answered
 	 * {@link me.whereareiam.keystone.type.part.PartKind.Outcome#notYet() not yet}, such as a dialog while the client
 	 * changed servers. A part they still cannot see keeps waiting; texts held by the messenger's rule stay held.
 	 *
