@@ -5,6 +5,7 @@ import me.whereareiam.keystone.common.console.ConsoleWriter;
 import me.whereareiam.keystone.common.fixture.TestMessenger;
 import me.whereareiam.keystone.common.fixture.TestPlatform;
 import me.whereareiam.keystone.common.fixture.TestRecipient;
+import me.whereareiam.keystone.common.part.DefaultParts;
 import me.whereareiam.keystone.common.render.TextRenderer;
 import me.whereareiam.keystone.model.Display;
 import me.whereareiam.keystone.type.part.ActionBar;
@@ -30,7 +31,8 @@ class DeliveryTest {
 	private final TestRecipient bob = TestRecipient.player("Bob", Locale.ENGLISH);
 	private final Holding holding = new Holding(recipient -> recipient.name().equals("Held"));
 	private final TextRenderer renderer = new TextRenderer(TestMessenger.options());
-	private final Delivery delivery = new Delivery(renderer, holding, new ConsoleWriter(renderer, platform), platform);
+	private final DefaultParts parts = new DefaultParts();
+	private final Delivery delivery = new Delivery(renderer, parts, holding, new ConsoleWriter(renderer, parts, platform), platform);
 
 	@Test
 	void showsEachPartInOrder() {
@@ -90,7 +92,7 @@ class DeliveryTest {
 		assertTrue(held.audience().shown().isEmpty());
 		assertEquals(List.of("[S]"), platform.log());
 		assertEquals(List.of("chat: [S]"), bob.audience().shown());
-		assertEquals(List.of(Display.chat(Content.of("{@prefix}"))), holding.release(held.id()));
+		assertEquals(List.of(Display.chat(Content.of("{@prefix}"))), holding.release(held.id()).stream().map(Sending::display).toList());
 	}
 
 	@Test

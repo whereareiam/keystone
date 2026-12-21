@@ -35,17 +35,19 @@ public interface Messenger<S, T> {
 	 *
 	 * @param sender  the receiver
 	 * @param message the message with its values
+	 * @return what it shows, to take down early
 	 */
-	void send(@NotNull S sender, @NotNull Message message);
+	@NotNull Showing send(@NotNull S sender, @NotNull Message message);
 
 	/**
 	 * Sends a translated message to several senders.
 	 *
 	 * @param senders the receivers
 	 * @param message the message with its values
+	 * @return what it shows, to take down early
 	 * @see #send(Object, Message)
 	 */
-	void send(@NotNull Iterable<? extends S> senders, @NotNull Message message);
+	@NotNull Showing send(@NotNull Iterable<? extends S> senders, @NotNull Message message);
 
 	/**
 	 * Sends a display with its values, such as one read from a config. A text written in a config alone is sent as
@@ -53,17 +55,19 @@ public interface Messenger<S, T> {
 	 *
 	 * @param sender  the receiver
 	 * @param display the display
+	 * @return what it shows, to take down early
 	 */
-	void send(@NotNull S sender, @NotNull Display display);
+	@NotNull Showing send(@NotNull S sender, @NotNull Display display);
 
 	/**
 	 * Sends a display to several senders.
 	 *
 	 * @param senders the receivers
 	 * @param display the display
+	 * @return what it shows, to take down early
 	 * @see #send(Object, Display)
 	 */
-	void send(@NotNull Iterable<? extends S> senders, @NotNull Display display);
+	@NotNull Showing send(@NotNull Iterable<? extends S> senders, @NotNull Display display);
 
 	/**
 	 * Words a translated message for a recipient without showing it, for a text the plugin hands to the platform
@@ -139,7 +143,16 @@ public interface Messenger<S, T> {
 	void release(@NotNull S sender);
 
 	/**
-	 * Drops the texts held for a sender, such as when they leave without logging in.
+	 * Shows again the parts the sender could not see when they were sent, because their kind answered
+	 * {@link me.whereareiam.keystone.type.part.PartKind.Outcome#notYet() not yet}, such as a dialog while the client
+	 * changed servers. A part they still cannot see keeps waiting; texts held by the messenger's rule stay held.
+	 *
+	 * @param sender the sender
+	 */
+	void retry(@NotNull S sender);
+
+	/**
+	 * Drops the texts held for a sender and the parts waiting for them, such as when they leave without logging in.
 	 *
 	 * @param sender the sender
 	 */
@@ -161,4 +174,11 @@ public interface Messenger<S, T> {
 	 * @return the display files
 	 */
 	@NotNull Displays displays();
+
+	/**
+	 * Returns the kinds of parts the messenger shows, to add one of the plugin's or an addon's own.
+	 *
+	 * @return the kinds
+	 */
+	@NotNull Parts parts();
 }

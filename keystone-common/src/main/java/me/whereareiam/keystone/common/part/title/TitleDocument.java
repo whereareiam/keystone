@@ -1,4 +1,4 @@
-package me.whereareiam.keystone.common.configura;
+package me.whereareiam.keystone.common.part.title;
 
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -10,7 +10,9 @@ import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import me.whereareiam.keystone.common.part.PartText;
 import me.whereareiam.keystone.type.part.Title;
+import me.whereareiam.semantica.Message;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -27,7 +29,7 @@ import java.time.Duration;
  */
 @Getter
 @JsonInclude(JsonInclude.Include.NON_NULL)
-@JsonPropertyOrder({"title", "subtitle", "times", "requires"})
+@JsonPropertyOrder({"title", "subtitle", "times"})
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TitleDocument {
 	private static final Title DEFAULTS = Title.of(me.whereareiam.semantica.Content.of(""));
@@ -35,34 +37,31 @@ public final class TitleDocument {
 	private final @Nullable PartText title;
 	private final @Nullable PartText subtitle;
 	private final @Nullable Times times;
-	private final @Nullable JsonNode requires;
 
 	@JsonCreator(mode = JsonCreator.Mode.PROPERTIES)
 	static @NotNull TitleDocument read(
 			@JsonProperty("title") @Nullable PartText title,
 			@JsonProperty("subtitle") @Nullable PartText subtitle,
-			@JsonProperty("times") @Nullable Times times,
-			@JsonProperty("requires") @Nullable JsonNode requires
+			@JsonProperty("times") @Nullable Times times
 	) {
-		return new TitleDocument(title, subtitle, times, requires);
+		return new TitleDocument(title, subtitle, times);
 	}
 
 	@JsonCreator(mode = JsonCreator.Mode.DELEGATING)
 	static @NotNull TitleDocument written(@NotNull String title) {
-		return new TitleDocument(PartText.written(title), null, null, null);
+		return new TitleDocument(PartText.written(title), null, null);
 	}
 
 	@JsonCreator(mode = JsonCreator.Mode.DELEGATING)
 	static @NotNull TitleDocument shown(boolean shown) {
-		return new TitleDocument(PartText.shown(shown), null, null, null);
+		return new TitleDocument(PartText.shown(shown), null, null);
 	}
 
 	static @NotNull TitleDocument of(@NotNull Title title) {
 		Times times = Times.of(title);
 		PartText subtitle = title.getSubtitle().getSource().isEmpty() ? null : PartText.of(title.getSubtitle());
 
-		return new TitleDocument(PartText.of(title.getTitle()), subtitle, times.equals(Times.of(DEFAULTS)) ? null : times,
-				WrittenCondition.of(title.getCondition()));
+		return new TitleDocument(PartText.of(title.getTitle()), subtitle, times.equals(Times.of(DEFAULTS)) ? null : times);
 	}
 
 	@JsonAnySetter
@@ -70,11 +69,11 @@ public final class TitleDocument {
 		throw new IllegalArgumentException("unknown field " + name + "; a title has title, subtitle, times and requires");
 	}
 
-	@Nullable Title toPart(@Nullable String key) {
+	@Nullable Title toPart(@Nullable Message own) {
 		if (title != null && !title.isShown()) return null;
 
-		Title.TitleBuilder part = Title.builder().title(PartText.content(title, key, "a title"));
-		if (subtitle != null) part.subtitle(subtitle.content(key));
+		Title.TitleBuilder part = Title.builder().title(PartText.content(title, own, "a title"));
+		if (subtitle != null) part.subtitle(subtitle.content(own));
 		if (times != null) times.apply(part);
 
 		return part.build();

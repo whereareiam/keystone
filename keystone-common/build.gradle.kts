@@ -28,3 +28,26 @@ dependencies {
 val javaComponent = components["java"] as AdhocComponentWithVariants
 javaComponent.withVariantsFromConfiguration(configurations["testFixturesApiElements"]) { skip() }
 javaComponent.withVariantsFromConfiguration(configurations["testFixturesRuntimeElements"]) { skip() }
+
+// Delivery, the console and display files ask a part's kind; one that named a part would treat it apart from added ones.
+val partUsers = fileTree("src/main/java/me/whereareiam/keystone/common") {
+    include("delivery/**/*.java", "console/**/*.java", "display/**/*.java")
+}
+val verifyParts = tasks.register("verifyParts") {
+    description = "Fails when delivery, the console or display files name a part instead of asking its kind."
+    group = "verification"
+    inputs.files(partUsers)
+
+    doLast {
+        val named = Regex("""keystone\.type\.part\.(?!Part\b|PartKind\b)\w+""")
+        val breaches = partUsers.files.flatMap { file ->
+            named.findAll(file.readText()).map { "${file.name}: ${it.value.substringAfterLast('.')}" }
+        }
+        if (breaches.isNotEmpty())
+            throw GradleException("Only a part's kind knows the part: ${breaches.joinToString()}")
+    }
+}
+
+tasks.named("check") {
+    dependsOn(verifyParts)
+}

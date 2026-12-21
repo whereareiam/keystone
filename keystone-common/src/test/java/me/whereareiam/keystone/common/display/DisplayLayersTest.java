@@ -1,6 +1,7 @@
 package me.whereareiam.keystone.common.display;
 
 import me.whereareiam.keystone.common.configura.Conditions;
+import me.whereareiam.keystone.common.part.DefaultParts;
 import me.whereareiam.keystone.exception.DisplayFileException;
 import me.whereareiam.keystone.model.Display;
 import me.whereareiam.keystone.type.part.ActionBar;
@@ -26,7 +27,7 @@ class DisplayLayersTest {
 	@TempDir
 	Path folder;
 
-	private final DisplayLayers layers = new DisplayLayers(Conditions.NONE);
+	private final DisplayLayers layers = new DisplayLayers(new DefaultParts(), Conditions.NONE);
 
 	@Test
 	void aMessageWithoutEntryGoesToTheChatWithItsValues() {

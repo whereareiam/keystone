@@ -11,12 +11,15 @@ import java.io.IOException;
  * Writes a {@link Display} as its {@link DisplayDocument}.
  */
 final class DisplaySerializer extends StdSerializer<Display> {
-	DisplaySerializer() {
+	private final DisplayFormat format;
+
+	DisplaySerializer(DisplayFormat format) {
 		super(Display.class);
+		this.format = format;
 	}
 
 	@Override
 	public void serialize(Display display, JsonGenerator generator, SerializerProvider provider) throws IOException {
-		provider.defaultSerializeValue(DisplayDocument.of(display), generator);
+		provider.defaultSerializeValue(format.write(display, generator.getCodec(), provider), generator);
 	}
 }

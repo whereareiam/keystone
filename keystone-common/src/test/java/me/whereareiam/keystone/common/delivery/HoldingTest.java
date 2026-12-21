@@ -19,42 +19,57 @@ class HoldingTest {
 
 	@Test
 	void holdsNothingWhenTheRuleSaysNo() {
-		assertFalse(new Holding(recipient -> false).hold(alice, display("one")));
+		assertFalse(new Holding(recipient -> false).hold(alice, sending("one")));
 	}
 
 	@Test
 	void holdsInOrderUntilReleased() {
-		assertTrue(holding.hold(alice, display("one")));
-		assertTrue(holding.hold(alice, display("two").with("n", 2)));
+		Sending one = sending("one");
+		Sending two = sending("two");
 
-		assertEquals(List.of(display("one"), display("two").with("n", 2)), holding.release(alice.id()));
+		assertTrue(holding.hold(alice, one));
+		assertTrue(holding.hold(alice, two));
+
+		assertEquals(List.of(one, two), holding.release(alice.id()));
 		assertTrue(holding.release(alice.id()).isEmpty());
 	}
 
 	@Test
 	void neverHoldsRecipientsWithoutId() {
-		assertFalse(holding.hold(TestRecipient.commandBlock(), display("one")));
+		assertFalse(holding.hold(TestRecipient.commandBlock(), sending("one")));
 	}
 
 	@Test
 	void dropsTheOldestPastTheLimit() {
-		for (int index = 0; index <= Holding.LIMIT; index++) holding.hold(alice, display("text " + index));
+		for (int index = 0; index <= HeldQueue.LIMIT; index++) holding.hold(alice, sending("text " + index));
 
-		List<Display> held = holding.release(alice.id());
-		assertEquals(Holding.LIMIT, held.size());
-		assertEquals(display("text 1"), held.getFirst());
+		List<Sending> held = holding.release(alice.id());
+		assertEquals(HeldQueue.LIMIT, held.size());
+		assertEquals(Display.chat(Content.of("text 1")), held.getFirst().display());
 	}
 
 	@Test
 	void discardDropsWhatWasHeld() {
-		holding.hold(alice, display("one"));
+		holding.hold(alice, sending("one"));
 		holding.discard(alice.id());
 
 		assertTrue(holding.release(alice.id()).isEmpty());
 		assertTrue(holding.release(UUID.randomUUID()).isEmpty());
 	}
 
-	private static Display display(String text) {
-		return Display.chat(Content.of(text));
+	@Test
+	void closingASendDropsItAlone() {
+		Sending one = sending("same");
+		Sending two = sending("same");
+		holding.hold(alice, one);
+		holding.hold(alice, two);
+
+		one.showing().close();
+
+		assertEquals(List.of(two), holding.release(alice.id()));
+	}
+
+	private static Sending sending(String text) {
+		return new Sending(Display.chat(Content.of(text)));
 	}
 }

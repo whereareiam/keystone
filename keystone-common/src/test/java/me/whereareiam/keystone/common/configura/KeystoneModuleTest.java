@@ -3,16 +3,22 @@ package me.whereareiam.keystone.common.configura;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import me.whereareiam.configura.Configura;
 import me.whereareiam.configura.type.Format;
+import me.whereareiam.keystone.Condition;
 import me.whereareiam.keystone.common.fixture.TestRecipient;
+import me.whereareiam.keystone.common.part.DefaultParts;
 import me.whereareiam.keystone.model.Display;
 import me.whereareiam.keystone.type.part.ActionBar;
 import me.whereareiam.keystone.type.part.BossBar;
 import me.whereareiam.keystone.type.part.Chat;
 import me.whereareiam.keystone.type.part.Part;
+import me.whereareiam.keystone.type.part.PartKind;
 import me.whereareiam.keystone.type.part.Sound;
 import me.whereareiam.keystone.type.part.Title;
 import me.whereareiam.semantica.Content;
+import me.whereareiam.semantica.Message;
 import net.kyori.adventure.key.Key;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -20,6 +26,8 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -165,6 +173,23 @@ class KeystoneModuleTest {
 		assertTrue(new String(withConditions.mapper().writeValueAsBytes(read), StandardCharsets.UTF_8).contains("requires"));
 	}
 
+	@Test
+	void readsAnAddedKind_AndWritesItBackBesideRequires() throws Exception {
+		DefaultParts parts = new DefaultParts();
+		parts.add("notes", new NoteKind());
+		Conditions vip = (path, requires) -> recipient -> recipient.name().equals(requires.get(0).asText());
+		Configura withNotes = Configura.builder().format(Format.YAML).module(new KeystoneModule(vip, parts)).build();
+
+		Announcement plain = withNotes.mapper().readValue("display: { chat: hi, note: 3 }", Announcement.class);
+		Announcement kept = withNotes.mapper().readValue("display: { note: { text: 4, requires: [Alice] } }", Announcement.class);
+
+		assertEquals(Display.of(Chat.of(Content.of("hi")), new Note(3, Condition.always())), plain.display);
+		assertEquals(4, ((Note) kept.display.getParts().getFirst()).number());
+		String written = withNotes.mapper().writeValueAsString(kept);
+		assertTrue(written.contains("text: 4") && written.contains("requires"), written);
+		assertEquals(4, ((Note) withNotes.mapper().readValue(written, Announcement.class).display.getParts().getFirst()).number());
+	}
+
 	private <T> T read(String yaml, Class<T> type) throws Exception {
 		return configura.mapper().readValue(yaml, type);
 	}
@@ -176,5 +201,49 @@ class KeystoneModuleTest {
 	public static final class Announcement {
 		public Content text = Content.of("");
 		public Display display = Display.none();
+	}
+
+	private record Note(int number, Condition condition) implements Part {
+		@Override
+		public @NotNull Condition getCondition() {
+			return condition;
+		}
+
+		@Override
+		public @NotNull Part when(@NotNull Condition condition) {
+			return new Note(number, condition);
+		}
+	}
+
+	private static final class NoteKind implements PartKind<Note, Integer> {
+		@Override
+		public @NotNull String name() {
+			return "note";
+		}
+
+		@Override
+		public @NotNull Class<Note> part() {
+			return Note.class;
+		}
+
+		@Override
+		public @NotNull Class<Integer> document() {
+			return Integer.class;
+		}
+
+		@Override
+		public @NotNull Optional<Note> read(@NotNull Integer document, @Nullable Message own) {
+			return Optional.of(new Note(document, Condition.always()));
+		}
+
+		@Override
+		public @NotNull Integer write(@NotNull Note part) {
+			return part.number();
+		}
+
+		@Override
+		public @NotNull Function<Viewer, Outcome> show(@NotNull Note part, @NotNull Stage stage) {
+			return viewer -> Outcome.shown();
+		}
 	}
 }

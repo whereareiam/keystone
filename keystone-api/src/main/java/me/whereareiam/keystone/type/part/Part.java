@@ -4,15 +4,16 @@ import me.whereareiam.keystone.Condition;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * One way a text is shown: {@link Chat}, {@link ActionBar}, {@link Title}, {@link BossBar} or {@link Sound}.
- * A {@link me.whereareiam.keystone.model.Display} is a list of them.
+ * One way a text is shown: {@link Chat}, {@link ActionBar}, {@link Title}, {@link BossBar}, {@link Sound}, or a part
+ * of a kind a plugin adds. A {@link me.whereareiam.keystone.model.Display} is a list of them; the {@link PartKind} of
+ * its class reads, writes and shows a part. A part is immutable and equals another that says the same.
  * <pre>{@code
  * Display display = Display.of(
  *         Chat.of(Content.of("{@chirper.vote}")),
  *         BossBar.builder().text(Content.of("<green>/vote")).color(net.kyori.adventure.bossbar.BossBar.Color.GREEN).build());
  * }</pre>
  */
-public sealed interface Part permits Chat, ActionBar, Title, BossBar, Sound {
+public interface Part {
 	/**
 	 * Returns who sees the part.
 	 *
