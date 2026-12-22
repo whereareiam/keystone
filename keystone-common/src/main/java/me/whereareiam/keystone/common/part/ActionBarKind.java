@@ -4,6 +4,7 @@ import me.whereareiam.keystone.type.part.ActionBar;
 import me.whereareiam.keystone.type.part.PartKind;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
+import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -48,7 +49,8 @@ public final class ActionBarKind implements PartKind<ActionBar, PartText> {
 	@Override
 	public @NotNull Function<Viewer, Outcome> show(@NotNull ActionBar part, @NotNull Stage stage) {
 		return viewer -> {
-			viewer.recipient().audience().sendActionBar(viewer.text(part.getText()));
+			Component text = viewer.text(part.getText());
+			if (!text.equals(Component.empty())) viewer.recipient().audience().sendActionBar(text);
 
 			return Outcome.shown();
 		};

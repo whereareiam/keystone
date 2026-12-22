@@ -18,7 +18,7 @@ import java.util.Map;
 
 /**
  * Writes texts for the console to the plugin's log, with ANSI colours: the texts of each part, a title with its
- * subtitle, and nothing for a part without text, such as a sound.
+ * subtitle, and nothing for an empty text or a part without one, such as a sound.
  */
 @RequiredArgsConstructor
 public final class ConsoleWriter {
@@ -39,7 +39,10 @@ public final class ConsoleWriter {
 		for (Part part : display.getParts()) {
 			if (!part.getCondition().holds(console)) continue;
 
-			for (Content text : texts(parts.of(part), part)) write(console, text, values, about);
+			for (Content text : texts(parts.of(part), part)) {
+				String line = word(console, text, values, about);
+				if (!line.isEmpty()) log(line);
+			}
 		}
 	}
 
@@ -52,12 +55,15 @@ public final class ConsoleWriter {
 		Recipient console = platform.console();
 
 		platform.log("");
-		for (Content line : banner.getLines()) write(console, line, banner.getValues(), null);
+		for (Content line : banner.getLines()) log(word(console, line, banner.getValues(), null));
 		platform.log("");
 	}
 
-	private void write(Recipient console, Content content, Map<String, Value> values, Recipient about) {
-		String text = ansi.serialize(renderer.render(content, values, about, console));
+	private String word(Recipient console, Content content, Map<String, Value> values, Recipient about) {
+		return ansi.serialize(renderer.render(content, values, about, console));
+	}
+
+	private void log(String text) {
 		for (String line : text.split("\n", -1)) platform.log(line);
 	}
 

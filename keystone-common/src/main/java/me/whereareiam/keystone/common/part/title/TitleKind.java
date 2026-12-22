@@ -4,6 +4,7 @@ import me.whereareiam.keystone.type.part.PartKind;
 import me.whereareiam.keystone.type.part.Title;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
+import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -52,11 +53,11 @@ public final class TitleKind implements PartKind<Title, TitleDocument> {
 		net.kyori.adventure.title.Title.Times times = net.kyori.adventure.title.Title.Times.times(part.getFadeIn(), part.getStay(), part.getFadeOut());
 
 		return viewer -> {
-			viewer.recipient().audience().showTitle(net.kyori.adventure.title.Title.title(
-					viewer.text(part.getTitle()),
-					viewer.text(part.getSubtitle()),
-					times
-			));
+			Component title = viewer.text(part.getTitle());
+			Component subtitle = viewer.text(part.getSubtitle());
+			if (title.equals(Component.empty()) && subtitle.equals(Component.empty())) return Outcome.shown();
+
+			viewer.recipient().audience().showTitle(net.kyori.adventure.title.Title.title(title, subtitle, times));
 
 			return Outcome.shown();
 		};

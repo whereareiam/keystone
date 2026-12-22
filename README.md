@@ -184,6 +184,9 @@ messenger.displays().remove("mymodule");                                     // 
 messenger.displays().reload();
 ```
 
+A text that is empty, such as one an admin emptied in a language file, is not shown at all, in the chat, as a title or in
+the console.
+
 A missing file has no entries, and the file added last wins a key that several files list. When a file cannot be
 read, a `DisplayFileException` names the file and the entry; `add` then changes nothing, and after a failed
 `reload` the displays read before stay in use.

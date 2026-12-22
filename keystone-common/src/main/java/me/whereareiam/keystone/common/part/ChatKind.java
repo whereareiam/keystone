@@ -4,6 +4,7 @@ import me.whereareiam.keystone.type.part.Chat;
 import me.whereareiam.keystone.type.part.PartKind;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
+import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -53,7 +54,8 @@ public final class ChatKind implements PartKind<Chat, PartText> {
 	@Override
 	public @NotNull Function<Viewer, Outcome> show(@NotNull Chat part, @NotNull Stage stage) {
 		return viewer -> {
-			viewer.recipient().audience().sendMessage(viewer.text(part.getText()));
+			Component text = viewer.text(part.getText());
+			if (!text.equals(Component.empty())) viewer.recipient().audience().sendMessage(text);
 
 			return Outcome.shown();
 		};

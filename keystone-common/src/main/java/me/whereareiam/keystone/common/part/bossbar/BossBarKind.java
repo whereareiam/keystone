@@ -61,8 +61,11 @@ public final class BossBarKind implements PartKind<BossBar, BossBarDocument> {
 		Map<Component, net.kyori.adventure.bossbar.BossBar> bars = new HashMap<>();
 
 		return viewer -> {
+			Component worded = viewer.text(part.getText());
+			if (worded.equals(Component.empty())) return Outcome.shown();
+
 			Audience audience = viewer.recipient().audience();
-			net.kyori.adventure.bossbar.BossBar bar = bars.computeIfAbsent(viewer.text(part.getText()), text -> create(text, part, stage));
+			net.kyori.adventure.bossbar.BossBar bar = bars.computeIfAbsent(worded, text -> create(text, part, stage));
 
 			Runnable hide = () -> audience.hideBossBar(bar);
 			audience.showBossBar(bar);
