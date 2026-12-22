@@ -83,7 +83,9 @@ keystone-integration/
   line's `check`, fails a jar that refers to them without it. Its tests run inside NeoForge (`unitTest`), as the test
   mod `keystone_test`, so that Minecraft's types initialise, and mock adventure-platform's audiences. A line on
   Adventure 4 (up to 26.1) brings Adventure 4.26.1 (`adventure-neoforge`): Semantica's format for Adventure 4 needs
-  4.25, above the Adventure adventure-platform-neoforge nests. From 26.2 the lines run on Keystone's Adventure 5.
+  4.25, above the Adventure adventure-platform-neoforge nests. The test mod nests the line's Adventure too, since
+  NeoForge would otherwise load the older one adventure-platform-neoforge nests; `AdventurePlatformTest` checks that,
+  and that adventure-platform-neoforge knows every sound source and boss bar of it. From 26.2 the lines run on Keystone's Adventure 5.
 - Artifacts are published as `me.whereareiam:keystone-<project>`, such as `keystone-api` or
   `keystone-platform-bukkit-paper`.
 

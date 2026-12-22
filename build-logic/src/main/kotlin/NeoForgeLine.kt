@@ -7,9 +7,11 @@ import org.gradle.api.artifacts.component.ProjectComponentIdentifier
 import org.gradle.api.file.SourceDirectorySet
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.tasks.SourceSetContainer
+import org.gradle.api.tasks.testing.Test
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.getByType
+import org.gradle.kotlin.dsl.withType
 import java.io.File
 import java.lang.module.ModuleDescriptor.Version
 import java.util.jar.JarFile
@@ -49,6 +51,9 @@ fun Project.neoForgeLine(java: Int, adventure: Int) {
     test.java.srcDir(shared.resolve("src/test/java"))
     test.java.newestOf(versions.map { it.resolve("src/test/java") })
     test.resources.srcDir(shared.resolve("src/test/resources"))
+    // The tests' mod nests the Adventure Keystone brings, as a mod on a server does: NeoForge loads the highest version
+    // a mod nests, and would otherwise run the tests on the older one adventure-platform-neoforge nests.
+    test.resources.srcDir(tasks.named("testJarJar"))
 
     // The tests run inside NeoForge, without starting a game, so that the game's types initialise; Keystone's classes
     // and the tests form a mod of the tests' own (src/test/resources/META-INF/neoforge.mods.toml), which puts them in
@@ -74,6 +79,10 @@ fun Project.neoForgeLine(java: Int, adventure: Int) {
         // Every Adventure module adventure-platform-neoforge nests, at the version Keystone brings, so none stays behind.
         add("api", platform(libs.library("adventure-neoforge-bom")))
 
+        listOf("api", "text-logger-slf4j", "text-minimessage", "text-serializer-ansi", "text-serializer-gson", "text-serializer-plain").forEach {
+            add("testJarJar", "net.kyori:adventure-$it:$adventureVersion")
+        }
+
         add("testImplementation", testFixtures(project(mapOf("path" to ":keystone-common"))))
         add("testImplementation", libs.library("mockito"))
     }
@@ -86,12 +95,23 @@ fun Project.neoForgeLine(java: Int, adventure: Int) {
         }
     }
 
+    configurations.named("testJarJar") {
+        isTransitive = true
+        // The game has its own Gson and slf4j.
+        exclude(mapOf("group" to "com.google.code.gson"))
+        exclude(mapOf("group" to "org.slf4j"))
+    }
+
     // Minecraft pins an older ICU4J than Semantica's; the tests run on Semantica's, as the mod that brings it does.
     configurations.matching { it.name.startsWith("test") }.configureEach {
         resolutionStrategy.eachDependency {
             if (requested.group == "com.ibm.icu" && requested.name == "icu4j")
                 useVersion(libs.version("icu4j"))
         }
+    }
+
+    tasks.withType<Test>().configureEach {
+        systemProperty("keystone.adventure", adventureVersion)
     }
 
     verifyGameLibraries()
