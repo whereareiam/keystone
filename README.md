@@ -35,7 +35,9 @@ adventure-platform-neoforge (a mod of its own), Adventure and Semantica unreloca
 NeoForge's jars in jar bring them. Each line depends on the adventure-platform-neoforge made for its version, and on an
 Adventure at least as new as the one it nests: 4.26.1 up to 26.1, since Semantica's format for Adventure 4 needs 4.25
 or later, and Adventure 5 from 26.2. NeoForge loads the highest version any mod brings, so adventure-platform-neoforge
-runs on the Adventure Keystone brings. Keystone's NeoForge jar and its Intercept integration are game libraries
+runs on the Adventure Keystone brings. For 1.21.1 that takes 6.0.1.1 of
+[a fork](https://github.com/whereareiam/adventure-platform-mod): Kyori's 6.0.1 cannot play a sound or show a boss bar
+on Adventure 4.22 or later. Keystone's NeoForge jar and its Intercept integration are game libraries
 (`FMLModType: GAMELIBRARY`), loaded where they see Minecraft and Intercept. Minecraft ships an older ICU4J than
 Semantica's, so the mod brings Semantica's ICU4J too.
 
