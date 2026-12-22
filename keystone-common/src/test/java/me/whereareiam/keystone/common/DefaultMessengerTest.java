@@ -62,6 +62,19 @@ class DefaultMessengerTest {
 	}
 
 	@Test
+	void showsNothingForAnEmptyText() throws IOException {
+		Path file = folder.resolve("display.yml");
+		Files.writeString(file, "greeting:\n  chat: ''\n  actionbar: ''\n  title: ''\n  bossbar: ''\n");
+		Messenger<TestRecipient, Component> messenger = TestMessenger.create(platform);
+		messenger.displays().add("plugin", file);
+
+		messenger.send(List.of(alice, platform.console()), Message.of("greeting").with("player", "Alice"));
+
+		assertEquals(List.of(), alice.audience().shown());
+		assertEquals(List.of(), platform.log());
+	}
+
+	@Test
 	void sendsToSeveralSendersEachInTheirLanguage() {
 		Messenger<TestRecipient, Component> messenger = TestMessenger.create(platform);
 
