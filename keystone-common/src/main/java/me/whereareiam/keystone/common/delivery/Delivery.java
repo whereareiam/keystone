@@ -57,17 +57,19 @@ public final class Delivery {
 	}
 
 	/**
-	 * Shows a recipient what the rule held for them, without asking it again.
+	 * Shows a recipient what the rule held for them, without asking it again. A send closed meanwhile is not shown.
 	 *
 	 * @param recipient the recipient
 	 */
 	public void release(@NotNull Recipient recipient) {
-		recipient.uniqueId().map(holding::release).orElse(List.of())
+		recipient.uniqueId().map(holding::release).orElse(List.of()).stream()
+				.filter(sending -> !sending.showing().isClosed())
 				.forEach(sending -> show(List.of(recipient), sending, present(sending.display().getParts())));
 	}
 
 	/**
-	 * Shows a recipient the parts they could not see before; those they still cannot see keep waiting.
+	 * Shows a recipient the parts they could not see before; those they still cannot see keep waiting. A part
+	 * that stays is shown although its send was closed meanwhile.
 	 *
 	 * @param recipient the recipient
 	 */
@@ -86,7 +88,7 @@ public final class Delivery {
 	}
 
 	private void show(List<Recipient> recipients, Sending sending, List<Part> shown) {
-		if (recipients.isEmpty() || sending.showing().isClosed()) return;
+		if (recipients.isEmpty()) return;
 
 		Display display = sending.display();
 		TextRenderer.Rendering rendering = renderer.start(display.getValues(), display.about().orElse(null));

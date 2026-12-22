@@ -306,8 +306,10 @@ display files itself. A boss bar's `progress` is a number it stays at, or `{from
 
 ## Take a text down
 
-`send` returns a `Showing`. Closing it takes down what is still up, such as a boss bar, and drops what is still held or
-waits for the player; a chat line stays. Keep it for a text that ends with something else, and ignore it otherwise:
+`send` returns a `Showing`. Closing it takes down what is still up, such as a boss bar, and drops what is still held for
+the player. A chat line stays, also one that waits until the player's client can show it: chat is a record of what was
+said. A dialog or a title that waits is dropped. Keep the `Showing` for a text that ends with something else, and ignore
+it otherwise:
 
 ```java
 Showing prompt = messenger.send(player, messages.password());
@@ -353,6 +355,9 @@ kind answers for each viewer what became of the part:
 | `shown(close)` | runs `close` when the `Showing` is closed |
 | `notYet()` | keeps the part and asks the kind again at `messenger.retry(player)`, such as when the client has changed servers |
 | `unsupported(parts)` | shows the other parts in its place, except those of a kind the display shows the player anyway |
+
+A part that still waits is dropped when its `Showing` is closed. A kind that leaves a record, as chat does, returns
+`true` from `staysWhenClosed()` and is still shown at the next `retry`.
 
 An addon adds the kind before the display file that names it, and takes both away in the opposite order:
 

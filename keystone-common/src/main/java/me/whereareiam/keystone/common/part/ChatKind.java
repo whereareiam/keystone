@@ -52,6 +52,11 @@ public final class ChatKind implements PartKind<Chat, PartText> {
 	}
 
 	@Override
+	public boolean staysWhenClosed() {
+		return true;
+	}
+
+	@Override
 	public @NotNull Function<Viewer, Outcome> show(@NotNull Chat part, @NotNull Stage stage) {
 		return viewer -> {
 			Component text = viewer.text(part.getText());
