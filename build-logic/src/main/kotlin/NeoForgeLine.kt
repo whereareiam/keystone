@@ -4,31 +4,32 @@ import org.gradle.api.Project
 import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.artifacts.component.ProjectComponentIdentifier
+import org.gradle.api.file.SourceDirectorySet
 import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.jvm.toolchain.JavaLanguageVersion
 import org.gradle.kotlin.dsl.configure
 import org.gradle.kotlin.dsl.getByType
+import java.io.File
+import java.lang.module.ModuleDescriptor.Version
 import java.util.jar.JarFile
 
 /**
- * Builds this line of Keystone's NeoForge platform for the Minecraft version its folder is named after, such as
- * `line/26.1`. Every line compiles the platform's shared sources (`src/main`, `src/test`) and the parts of the game and
- * of Adventure it runs on, each a folder of `src/` named after the first version it serves:
- * `v1_21_1` and `v1_21_9` for the game's API, with its test fixtures, `v26_3` for test fixtures alone, and
- * `adventure4` or `adventure5` for Semantica's format. NeoForge and adventure-platform-neoforge come from the version
- * catalog under the line's version, such as `neoforge-26-1` and `adventure-platform-neoforge-26-1`.
+ * Builds this line of Keystone's NeoForge platform for the Minecraft version its folder is named after, such as `26.1`.
+ * Every line compiles the platform's shared sources, `src/` beside the version folders, and the sources of the version
+ * folders up to its own. A file more than one of them holds is taken from the newest, so a folder holds only what
+ * changed in its version, and a version that changed nothing holds a build file alone. NeoForge and
+ * adventure-platform-neoforge come from the version catalog under the line's version, such as `neoforge-26-1` and
+ * `adventure-platform-neoforge-26-1`.
  *
  * @param java the Java the line's NeoForge runs on
  * @param adventure the major version of the Adventure its adventure-platform-neoforge runs on, 4 or 5
- * @param game the part of the game's API, such as `v1_21_9`
- * @param fixtures the part of the tests' game objects, the game's part unless the game changed only those
  */
-fun Project.neoForgeLine(java: Int, adventure: Int, game: String, fixtures: String = game) {
+fun Project.neoForgeLine(java: Int, adventure: Int) {
     val libs = extensions.getByType<VersionCatalogsExtension>().named("libs")
     val minecraft = projectDir.name
     val key = minecraft.replace('.', '-')
-    val shared = projectDir.resolve("../..").normalize()
+    val shared = projectDir.parentFile
     val adventureVersion = when (adventure) {
         4 -> libs.version("adventure-neoforge")
         5 -> libs.version("adventure")
@@ -42,8 +43,11 @@ fun Project.neoForgeLine(java: Int, adventure: Int, game: String, fixtures: Stri
     val sourceSets = extensions.getByType<SourceSetContainer>()
     val main = sourceSets.getByName("main")
     val test = sourceSets.getByName("test")
-    main.java.srcDirs(shared.resolve("src/main/java"), shared.resolve("src/$game/main/java"), shared.resolve("src/adventure$adventure/main/java"))
-    test.java.srcDirs(shared.resolve("src/test/java"), shared.resolve("src/$fixtures/test/java"))
+    val versions = versionsUpTo(projectDir)
+    main.java.srcDir(shared.resolve("src/main/java"))
+    main.java.newestOf(versions.map { it.resolve("src/main/java") })
+    test.java.srcDir(shared.resolve("src/test/java"))
+    test.java.newestOf(versions.map { it.resolve("src/test/java") })
     test.resources.srcDir(shared.resolve("src/test/resources"))
 
     // The tests run inside NeoForge, without starting a game, so that the game's types initialise; Keystone's classes
@@ -91,6 +95,24 @@ fun Project.neoForgeLine(java: Int, adventure: Int, game: String, fixtures: Stri
     }
 
     verifyGameLibraries()
+}
+
+// The version folders this one builds on, itself included, from the oldest.
+private fun versionsUpTo(folder: File): List<File> {
+    val version = Version.parse(folder.name)
+    return folder.parentFile.listFiles { file -> file.resolve("build.gradle.kts").isFile }!!
+        .filter { Version.parse(it.name) <= version }
+        .sortedBy { Version.parse(it.name) }
+}
+
+// Adds the folders, given from the oldest, without the files a newer one holds too. The last is the project's own,
+// which Gradle adds itself.
+private fun SourceDirectorySet.newestOf(folders: List<File>) {
+    srcDirs(folders.dropLast(1))
+    exclude { element ->
+        val folder = folders.indexOfFirst { element.file.startsWith(it) }
+        !element.isDirectory && folder >= 0 && folders.drop(folder + 1).any { it.resolve(element.path).isFile }
+    }
 }
 
 private fun VersionCatalog.version(alias: String): String =

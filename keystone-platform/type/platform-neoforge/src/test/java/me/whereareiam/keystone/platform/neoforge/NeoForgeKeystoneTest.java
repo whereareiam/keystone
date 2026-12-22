@@ -20,6 +20,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -118,6 +119,17 @@ class NeoForgeKeystoneTest {
 
 		assertEquals(List.of(InterceptIntegration.class), builder.integrations().stream().map(Object::getClass).toList());
 		assertSame(platform, builder.platform());
+	}
+
+	// The format's class is always there, in platform-common; Semantica's module for its Adventure comes with the line.
+	// Looked up, not loaded: NeoForge 1.21.1's tests have a second Adventure in a layer of its own.
+	@Test
+	void theLineBringsTheSemanticaModuleOfItsFormat() {
+		Class<?> format = NeoForgeFormat.create().getClass();
+		String adventure = format.getSimpleName().replaceAll("\\D", "");
+
+		assertNotNull(format.getClassLoader().getResource(
+				"me/whereareiam/semantica/format/adventure/v" + adventure + "/AdventureRenderer.class"));
 	}
 
 	@Test

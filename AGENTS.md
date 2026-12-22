@@ -26,7 +26,7 @@ keystone-platform/
       velocity/               Velocity's own Adventure, Adventure 5 format  :platform-proxy-velocity
       bungeecord/             adventure-platform-bungeecord, Adventure 4    :platform-proxy-bungeecord
     platform-neoforge/        adventure-platform-neoforge, built per        :platform-neoforge-1-21-1
-                              Minecraft version: line/1.21.1 to line/26.3    ... :platform-neoforge-26-3
+                              Minecraft version, 1.21.1/ to 26.3/          ... :platform-neoforge-26-3
                               (ModDevGradle)
 keystone-integration/
   integration-placeholderapi/   text placeholders, Bukkit and Paper        :integration-placeholderapi
@@ -67,16 +67,16 @@ keystone-integration/
 - A new platform joins the group it shares code with; a group gets its `common/` once two members share something.
 - The NeoForge platform compiles against Minecraft through ModDevGradle, whose settings plugin puts the repositories
   of Minecraft and NeoForge in `settings.gradle.kts`. It is built once per Minecraft version, since each needs its own
-  adventure-platform-neoforge: a folder of `line/` named after the version is a project (`:platform-neoforge-26-1`,
-  published as `keystone-platform-neoforge-26.1`) whose build file calls `neoForgeLine(...)` (`neoforge-line`
-  convention, `NeoForgeLine.kt`) with the line's Java, Adventure and parts. Every line compiles the shared
-  `src/main` and `src/test` and the parts of `src/` it names, each named after the first version it serves:
-  `v1_21_1` and `v1_21_9` hold the game's API that changed (`GameProfiles`) and the tests' game objects
-  (`GameFixtures`), `v26_3` only the tests' objects, and `adventure4` or `adventure5` the line's Semantica format
-  (`NeoForgeFormat`). Code that every line shares goes in `src/main`; a part holds only what differs. NeoForge and
-  adventure-platform-neoforge come from the catalog under the line's version (`neoforge-26-1`,
+  adventure-platform-neoforge: a folder named after the version, such as `platform-neoforge/26.1/`, is a project
+  (`:platform-neoforge-26-1`, published as `keystone-platform-neoforge-26.1`) whose build file calls
+  `neoForgeLine(...)` (`neoforge-line` convention, `NeoForgeLine.kt`) with the line's Java and Adventure. Code every
+  line shares goes in `platform-neoforge/src/`; a version folder's own `src/` holds only what changed in that version,
+  and each file serves the later versions until one of them holds a file of the same name. So `GameProfiles` is in
+  `1.21.1/` and `1.21.11/`, `NeoForgeFormat` (Semantica's format) in `1.21.1/` for Adventure 4 and `26.2/` for
+  Adventure 5, the tests' `GameFixtures` in `1.21.1/`, `1.21.11/` and `26.3/`, and `26.1/` holds a build file alone.
+  NeoForge and adventure-platform-neoforge come from the catalog under the line's version (`neoforge-26-1`,
   `adventure-platform-neoforge-26-1`); Dependabot updates them only within their line. A new Minecraft version is a
-  new folder of `line/`, its two catalog versions, and a part when the game's API changed.
+  new folder and its two catalog versions, with sources only for what the game changed.
 - NeoForge loads a jar that names no type of its own as a library, which reads neither Minecraft nor the mods; so
   every jar a line brings whose classes refer to them, the line's own and `integration-intercept`, is a game library
   (`FMLModType: GAMELIBRARY`) through the `neoforge-game-library` convention. `verifyGameLibraries`, part of each

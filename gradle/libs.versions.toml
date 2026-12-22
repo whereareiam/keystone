@@ -21,7 +21,7 @@ paper = "1.21.11-R0.1-SNAPSHOT"
 velocity = "3.5.1"
 bungeecord = "1.21-R0.4"
 adventure-platform = "4.4.1"
-# Keystone's NeoForge platform, one line per Minecraft version (keystone-platform/type/platform-neoforge/line/):
+# Keystone's NeoForge platform, one line per Minecraft version (the folders of keystone-platform/type/platform-neoforge/):
 # its NeoForge, and the adventure-platform-neoforge made for that version, which nests the Adventure it was built on
 neoforge-1-21-1 = "21.1.252"
 adventure-platform-neoforge-1-21-1 = "6.0.1"

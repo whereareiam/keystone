@@ -58,9 +58,9 @@ project(":platform-proxy-velocity").projectDir = file("keystone-platform/type/pl
 include(":platform-proxy-bungeecord")
 project(":platform-proxy-bungeecord").projectDir = file("keystone-platform/type/platform-proxy/bungeecord")
 
-// The NeoForge platform, one project per Minecraft version it is built for, each a folder of line/ named after the
-// version, such as :platform-neoforge-26-1 in line/26.1.
-file("keystone-platform/type/platform-neoforge/line").listFiles { file -> file.isDirectory }!!.sorted().forEach { line ->
+// The NeoForge platform, one project per Minecraft version it is built for, each a folder named after the
+// version, such as :platform-neoforge-26-1 in 26.1/, beside the sources they share.
+file("keystone-platform/type/platform-neoforge").listFiles { file -> file.resolve("build.gradle.kts").isFile }!!.sorted().forEach { line ->
     val name = "platform-neoforge-" + line.name.replace('.', '-')
     include(":$name")
     project(":$name").projectDir = line

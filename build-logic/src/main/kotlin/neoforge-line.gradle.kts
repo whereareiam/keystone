@@ -1,5 +1,5 @@
 // One line of Keystone's NeoForge platform: its shared code compiled against the NeoForge of one Minecraft version,
-// in a folder of keystone-platform/type/platform-neoforge/line/ named after that version. The line's build file calls
+// in a folder of keystone-platform/type/platform-neoforge/ named after that version. The line's build file calls
 // neoForgeLine(...) with what sets it apart (NeoForgeLine.kt).
 plugins {
     id("module-java")
