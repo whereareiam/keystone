@@ -25,8 +25,8 @@ import org.jetbrains.annotations.NotNull;
  * }</pre>
  *
  * @param <S> the plugin's sender type, such as Paper's {@code CommandSender} or a plugin's own player type
- * @param <T> the platform's own text type: Adventure's {@code Component} on Paper, Bukkit, Velocity and BungeeCord, the
- *            game's {@code net.minecraft.network.chat.Component} on NeoForge. A worded text is one, and so is a text the
+ * @param <T> the type of the text the plugin works in: Adventure's {@code Component} on Paper, Bukkit, Velocity and
+ *            BungeeCord; on NeoForge the one the mod names, the game's or Adventure's. A worded text is one, and so is a text the
  *            plugin hands a display as a {@linkplain #value(Object) value}; Keystone converts it where it shows it.
  */
 public interface Messenger<S, T> {

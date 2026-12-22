@@ -2,11 +2,13 @@ package me.whereareiam.keystone.platform.neoforge;
 
 import com.mojang.authlib.GameProfile;
 import me.whereareiam.keystone.Recipient;
+import me.whereareiam.keystone.common.render.PlatformText;
 import me.whereareiam.keystone.integration.intercept.InterceptIntegration;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.platform.modcommon.AdventureCommandSourceStack;
 import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
 import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import org.junit.jupiter.api.Test;
@@ -20,6 +22,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -115,10 +118,15 @@ class NeoForgeKeystoneTest {
 
 	@Test
 	void neoForgeOffersIntercept() {
-		NeoForgeKeystone.Builder<CommandSourceStack> builder = new NeoForgeKeystone.Builder<>(platform, platform::recipient);
+		NeoForgeKeystone.Builder<CommandSourceStack, Component> builder = NeoForgeKeystone.messenger(NeoForgeText.GAME, logger);
 
 		assertEquals(List.of(InterceptIntegration.class), builder.integrations().stream().map(Object::getClass).toList());
-		assertSame(platform, builder.platform());
+	}
+
+	@Test
+	void aMessengerSpeaksTheTextTheModNames() {
+		assertInstanceOf(GameText.class, NeoForgeKeystone.messenger(NeoForgeText.GAME, logger).text());
+		assertSame(PlatformText.ADVENTURE, NeoForgeKeystone.messenger(NeoForgeText.ADVENTURE, logger, platform::recipient).text());
 	}
 
 	// The format's class is always there, in platform-common; Semantica's module for its Adventure comes with the line.
