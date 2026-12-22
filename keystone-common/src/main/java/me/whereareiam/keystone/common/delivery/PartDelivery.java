@@ -49,6 +49,8 @@ final class PartDelivery {
 		if (addressed.isEmpty()) return;
 
 		PartKind<?, ?> kind = parts.of(part);
+		if (sending.showing().isClosed() && !kind.staysWhenClosed()) return;
+
 		Set<PartKind<?, ?>> trying = new HashSet<>(tried);
 		trying.add(kind);
 
@@ -62,7 +64,7 @@ final class PartDelivery {
 				case Outcome.Shown shown -> {
 					if (shown.close() != null) sending.showing().add(shown.close());
 				}
-				case Outcome.NotYet ignored -> holding.await(recipient, new Waiting(sending, part));
+				case Outcome.NotYet ignored -> await(kind, part, recipient);
 				case Outcome.Unsupported unsupported -> {
 					for (Part other : unsupported.instead())
 						if (!isCovered(other, recipient, trying)) instead.computeIfAbsent(other, first -> new ArrayList<>()).add(recipient);
@@ -79,10 +81,14 @@ final class PartDelivery {
 		List<Recipient> seeing = new ArrayList<>(recipients.size());
 		for (Recipient recipient : recipients) {
 			if (recipient.sees(kind)) seeing.add(recipient);
-			else holding.await(recipient, new Waiting(sending, part));
+			else await(kind, part, recipient);
 		}
 
 		return seeing;
+	}
+
+	private void await(PartKind<?, ?> kind, Part part, Recipient recipient) {
+		holding.await(recipient, new Waiting(sending, part, kind.staysWhenClosed()));
 	}
 
 	private boolean isCovered(Part other, Recipient recipient, Set<PartKind<?, ?>> tried) {

@@ -96,6 +96,17 @@ public interface PartKind<P extends Part, D> {
 	}
 
 	/**
+	 * Returns whether a part a recipient cannot see yet is still shown to them after the
+	 * {@link me.whereareiam.keystone.Showing} it belongs to was closed. That is right for a kind that leaves a record of
+	 * what was said, such as a chat line, and wrong for one that asks for something now, such as a dialog.
+	 *
+	 * @return {@code true} to show it once they can see it, {@code false} to drop it when the showing is closed
+	 */
+	default boolean staysWhenClosed() {
+		return false;
+	}
+
+	/**
 	 * Starts to show a part. It is called once for each send; the function it returns is then called for each viewer,
 	 * in order, so viewers may share what it creates, such as one boss bar.
 	 *

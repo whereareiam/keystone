@@ -38,7 +38,7 @@ public final class Holding {
 	}
 
 	/**
-	 * Keeps a part a recipient cannot see yet, until it is tried again or taken down.
+	 * Keeps a part a recipient cannot see yet, until it is tried again or, unless it stays, its send is closed.
 	 *
 	 * @param recipient the recipient
 	 * @param part      the part and the send it belongs to
@@ -46,7 +46,7 @@ public final class Holding {
 	void await(@NotNull Recipient recipient, @NotNull Waiting part) {
 		recipient.uniqueId().ifPresent(uniqueId -> {
 			waiting.add(uniqueId, part);
-			part.sending().showing().add(() -> waiting.drop(uniqueId, part));
+			if (!part.stays()) part.sending().showing().add(() -> waiting.drop(uniqueId, part));
 		});
 	}
 

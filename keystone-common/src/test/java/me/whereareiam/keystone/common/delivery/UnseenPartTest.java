@@ -113,21 +113,57 @@ class UnseenPartTest {
 	}
 
 	@Test
-	void closingAndDiscardingDropWhatWaits() {
+	void aChatLineThatWaitsIsShownAfterItsTextWasClosed() {
 		alice.unseen().add("chat");
-		bob.unseen().add("chat");
-		Showing showing = messenger.send(alice, Display.of(chat("hi")));
-		messenger.send(bob, Display.of(chat("hi")));
+		Showing showing = messenger.send(alice, Display.of(chat("wrong password")));
 
 		showing.close();
-		messenger.discard(bob);
-		alice.unseen().clear();
-		bob.unseen().clear();
 		messenger.retry(alice);
-		messenger.retry(bob);
+		assertTrue(alice.audience().shown().isEmpty());
+
+		alice.unseen().clear();
+		messenger.retry(alice);
+		messenger.retry(alice);
+		assertEquals(List.of("chat: wrong password"), alice.audience().shown());
+	}
+
+	@Test
+	void closingDropsTheOtherPartsThatWait() {
+		alice.unseen().addAll(List.of("chat", "bossbar", "dialog"));
+		Showing showing = messenger.send(alice, Display.of(chat("hi"), dialog("hi"),
+				BossBar.builder().text(Content.of("bar")).build()));
+
+		showing.close();
+		alice.unseen().clear();
+		messenger.retry(alice);
+
+		assertEquals(List.of("chat: hi"), alice.audience().shown());
+		assertTrue(alice.audience().bossBars().isEmpty());
+	}
+
+	@Test
+	void aChatReplacementThatWaitsIsShownAfterItsTextWasClosed() {
+		dialogs.old().add("Alice");
+		alice.unseen().add("chat");
+		Showing showing = messenger.send(alice, Display.of(dialog("hi")));
+
+		showing.close();
+		alice.unseen().clear();
+		messenger.retry(alice);
+
+		assertEquals(List.of("chat: hi"), alice.audience().shown());
+	}
+
+	@Test
+	void discardingDropsWhatWaits() {
+		alice.unseen().add("chat");
+		messenger.send(alice, Display.of(chat("hi")));
+
+		messenger.discard(alice);
+		alice.unseen().clear();
+		messenger.retry(alice);
 
 		assertTrue(alice.audience().shown().isEmpty());
-		assertTrue(bob.audience().shown().isEmpty());
 	}
 
 	private static Dialog dialog(String text) {
