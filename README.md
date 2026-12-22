@@ -106,11 +106,13 @@ Each platform has its own entry class:
 | Bukkit, Spigot | `BukkitKeystone.messenger(plugin, audiences)` with the plugin's `BukkitAudiences` | `CommandSender` | Adventure's `Component` |
 | Velocity | `VelocityKeystone.messenger(server, plugin, logger)` | `CommandSource` | Adventure's `Component` |
 | BungeeCord | `BungeeKeystone.messenger(plugin, audiences)` with the plugin's `BungeeAudiences` | `CommandSender` | Adventure's `Component` |
-| NeoForge | `NeoForgeKeystone.messenger(logger)` | `CommandSourceStack` | the game's `net.minecraft.network.chat.Component` |
+| NeoForge | `NeoForgeKeystone.messenger(text, logger)` | `CommandSourceStack` | the one the mod names: `NeoForgeText.GAME` or `NeoForgeText.ADVENTURE` |
 
-A messenger is `Messenger<S, T>`: `S` the senders it reaches, `T` the platform's own text type. A text it words and a
-text a markup reads are the platform's text, and the platform's text a display carries is given as one; Keystone
-converts it where it shows it. On NeoForge a worded text goes to the game, or to another mod's screen, as it is.
+A messenger is `Messenger<S, T>`: `S` the senders it reaches, `T` the type of the text the plugin works in. A text it words
+and a text a markup reads are of that type, and so is one a display carries; Keystone converts it where it shows it. On
+NeoForge the mod names its text where it starts a messenger or a markup: `NeoForgeText.GAME`, the game's
+`net.minecraft.network.chat.Component`, whose worded texts go to the game or to another mod's screen as they are, or
+`NeoForgeText.ADVENTURE`, for a mod written over several platforms, whose texts are Adventure's on each of them.
 
 On Bukkit and BungeeCord the plugin creates its audiences when it enables and closes them when it disables.
 
@@ -120,7 +122,7 @@ through their command source:
 
 ```java
 public MyMod(IEventBus bus) {
-	messenger = NeoForgeKeystone.messenger(LOGGER)
+	messenger = NeoForgeKeystone.messenger(NeoForgeText.GAME, LOGGER)
 			.semantica(semantica)
 			.build();
 }

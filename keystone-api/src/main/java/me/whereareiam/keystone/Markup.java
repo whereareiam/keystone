@@ -29,7 +29,7 @@ import java.util.function.Predicate;
  * markup.read("&cHello <bold>world");   // red "Hello <bold>world"
  * }</pre>
  *
- * @param <T> the platform's own text type, as its messenger's
+ * @param <T> the type of the text the plugin works in, as its messenger's
  */
 public interface Markup<T> {
 	/**

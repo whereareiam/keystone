@@ -49,8 +49,8 @@ keystone-integration/
 - `keystone-common` holds the logic; a platform only adapts it through `Platform` (console, log, later tasks) and
   its `Recipient`s, picks Semantica's Adventure format through `render/AdventureFormat`, and names its own text type
   through `render/PlatformText`: a messenger is `Messenger<S, T>` and a markup `Markup<T>`, so what Keystone hands a
-  plugin, and takes from it, is the platform's text (Adventure's `Component`, the game's on NeoForge), never a
-  conversion the plugin makes. A display is read through classes Jackson binds (`configura/DisplayDocument` and the
+  plugin, and takes from it, is the text it works in (Adventure's `Component`; on NeoForge the one the mod names,
+  `NeoForgeText`), never a conversion the plugin makes. A display is read through classes Jackson binds (`configura/DisplayDocument` and the
   document of each kind), never by walking nodes by hand. Its test fixtures (`testFixtures`) give every module's tests a platform,
   recipients that record what they are shown, and a Semantica with English and German texts.
 - Every part, Keystone's own too, is read, written, worded for the console and shown by its `PartKind`
