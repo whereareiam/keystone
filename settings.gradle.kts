@@ -16,7 +16,7 @@ pluginManagement {
 // the settings' repositories are preferred over a project's. Its version is ModDevGradle's (moddev in
 // gradle/libs.versions.toml), which build-logic configures.
 plugins {
-    id("net.neoforged.moddev.repositories") version "2.0.148"
+    id("net.neoforged.moddev.repositories") version "2.0.151"
 }
 
 dependencyResolutionManagement {
