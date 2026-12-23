@@ -1,7 +1,22 @@
 version: 2
+registries:
+  # Dependabot reaches only the hosts on GitHub's list and those declared here. None of these needs a login.
+  whereareiam:
+    type: maven-repository
+    url: https://registry.whereareiam.me/maven/packages
+  william278:
+    type: maven-repository
+    url: https://repo.william278.net/releases
+  neoforged:
+    type: maven-repository
+    url: https://maven.neoforged.net/releases
 updates:
   - package-ecosystem: "gradle"
     directory: "/"
+    registries:
+      - whereareiam
+      - william278
+      - neoforged
     schedule:
       interval: "weekly"
     commit-message:
