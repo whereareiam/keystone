@@ -5,19 +5,22 @@ import me.whereareiam.keystone.type.part.Part;
 import me.whereareiam.keystone.type.part.PartKind;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.Value;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 
 /**
  * Shows {@link Dialog}s, written as the name of their layout: {@code dialog: login}. It records them in the
- * recipient's audience; a recipient may be too old for dialogs or still be loading.
+ * recipient's audience; a recipient may be too old for dialogs or still be loading. A dialog's text sees the name of its
+ * layout as {@code {layout}}.
  */
 public final class DialogKind implements PartKind<Dialog, String> {
 	private final Set<String> old = new HashSet<>();
@@ -82,7 +85,7 @@ public final class DialogKind implements PartKind<Dialog, String> {
 			if (old.contains(recipient.name())) return Outcome.unsupported(chat);
 			if (loading.contains(recipient.name())) return Outcome.notYet();
 
-			String shown = part.getLayout() + " " + PlainTextComponentSerializer.plainText().serialize(viewer.text(part.getText()));
+			String shown = part.getLayout() + " " + PlainTextComponentSerializer.plainText().serialize(viewer.text(part.getText(), Map.of("layout", Value.text(part.getLayout()))));
 			recipient.audience().shown().add("dialog: " + shown);
 
 			return Outcome.shown(() -> recipient.audience().shown().add("close dialog: " + shown));

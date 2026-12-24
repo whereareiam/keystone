@@ -3,12 +3,14 @@ package me.whereareiam.keystone.type.part;
 import me.whereareiam.keystone.Recipient;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.Value;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 
@@ -147,7 +149,23 @@ public interface PartKind<P extends Part, D> {
 		 * @param content the text
 		 * @return the component
 		 */
-		@NotNull Component text(@NotNull Content content);
+		default @NotNull Component text(@NotNull Content content) {
+			return text(content, Map.of());
+		}
+
+		/**
+		 * Renders a text for the viewer as {@link #text(Content)} does, with values the kind adds to the display's.
+		 * The text and the texts it references see them, so an administrator can place them in a language file.
+		 * <pre>{@code
+		 * // languages/en/dialogs.yml: login: "Welcome back! {error}"
+		 * viewer.text(Content.of("{@dialogs.login}"), Map.of("error", Value.nested(messages.wrongPassword())));
+		 * }</pre>
+		 *
+		 * @param content the text
+		 * @param values  the values by name; one the display has too is replaced for this text
+		 * @return the component
+		 */
+		@NotNull Component text(@NotNull Content content, @NotNull Map<String, ? extends Value> values);
 	}
 
 	/**
