@@ -364,6 +364,10 @@ kind answers for each viewer what became of the part:
 | `notYet()` | keeps the part and asks the kind again at `messenger.retry(player)`, such as when the client has changed servers |
 | `unsupported(parts)` | shows the other parts in its place, except those of a kind the display shows the player anyway |
 
+`viewer.text(content)` renders with the display's values. A kind that knows something the sender does not, such as which
+of a dialog's own texts explains a refused answer, adds it with `viewer.text(content, values)`: the text and the texts
+it references see the values, so an administrator places `{error}` where it belongs in a language file.
+
 A part that still waits is dropped when its `Showing` is closed. A kind that leaves a record, as chat does, returns
 `true` from `staysWhenClosed()` and is still shown at the next `retry`.
 

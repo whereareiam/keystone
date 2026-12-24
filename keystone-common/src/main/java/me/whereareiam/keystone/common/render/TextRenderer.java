@@ -150,15 +150,40 @@ public final class TextRenderer {
 		 * @param recipient the recipient
 		 * @return the component
 		 */
-		public synchronized @NotNull Component render(@NotNull Content content, @NotNull Recipient recipient) {
-			Source source = new Source(content, languages.resolve(recipient));
-			ResolvedMessage message = resolved.computeIfAbsent(source, text -> semantica.resolve(text.content(), values, text.languages()));
+		public @NotNull Component render(@NotNull Content content, @NotNull Recipient recipient) {
+			return render(content, Map.of(), recipient);
+		}
+
+		/**
+		 * Renders a text for a recipient, with values of its own.
+		 *
+		 * @param content   the text, which may reference translated messages
+		 * @param added     values this text sees besides the send's, in place of one of the same name
+		 * @param recipient the recipient
+		 * @return the component
+		 */
+		public synchronized @NotNull Component render(
+				@NotNull Content content,
+				@NotNull Map<String, ? extends Value> added,
+				@NotNull Recipient recipient
+		) {
+			Source source = new Source(content, with(added), languages.resolve(recipient));
+			ResolvedMessage message = resolved.computeIfAbsent(source, text -> semantica.resolve(text.content(), text.values(), text.languages()));
 			ResolvedMessage filled = fill(message, about != null ? about : recipient);
 
 			return rendered.computeIfAbsent(filled, shown -> format.render(policy, shown, UnaryOperator.identity(), resolvers));
 		}
+
+		private Map<String, Value> with(Map<String, ? extends Value> added) {
+			if (added.isEmpty()) return values;
+
+			Map<String, Value> all = new LinkedHashMap<>(values);
+			all.putAll(exchange(added));
+
+			return all;
+		}
 	}
 
-	private record Source(@NotNull Content content, @NotNull List<Locale> languages) {
+	private record Source(@NotNull Content content, @NotNull Map<String, Value> values, @NotNull List<Locale> languages) {
 	}
 }

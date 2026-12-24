@@ -58,6 +58,13 @@ class AddedPartTest {
 	}
 
 	@Test
+	void aKindAddsValuesTheTextAndItsReferencesSee() {
+		messenger.send(alice, Display.of(dialog("{layout}, {player}: {@greeting player=layout}")).with("player", "Alice").with("layout", "chat"));
+
+		assertEquals(List.of("dialog: login login, Alice: Hallo, login!"), alice.audience().shown());
+	}
+
+	@Test
 	void closingTakesDownWhatStays() {
 		Showing showing = messenger.send(alice, Display.of(chat("hi"), dialog("hi"), BossBar.of(Content.of("bar"))));
 

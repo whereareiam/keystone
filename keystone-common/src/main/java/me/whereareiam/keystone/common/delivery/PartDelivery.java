@@ -10,6 +10,7 @@ import me.whereareiam.keystone.type.part.PartKind;
 import me.whereareiam.keystone.type.part.PartKind.Outcome;
 import me.whereareiam.keystone.type.part.PartKind.Viewer;
 import me.whereareiam.semantica.Content;
+import me.whereareiam.semantica.Value;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
@@ -105,8 +106,8 @@ final class PartDelivery {
 
 	private record RenderedViewer(@NotNull Recipient recipient, @NotNull TextRenderer.Rendering rendering) implements Viewer {
 		@Override
-		public @NotNull Component text(@NotNull Content content) {
-			return rendering.render(content, recipient);
+		public @NotNull Component text(@NotNull Content content, @NotNull Map<String, ? extends Value> values) {
+			return rendering.render(content, values, recipient);
 		}
 	}
 }
