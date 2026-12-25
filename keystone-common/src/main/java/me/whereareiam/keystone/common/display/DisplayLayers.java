@@ -20,6 +20,7 @@ import java.util.Objects;
  * several files list.
  */
 public final class DisplayLayers implements Displays {
+	private final Parts parts;
 	private final DisplayFile reader;
 	private final Map<String, Path> files = new LinkedHashMap<>();
 	private final Map<String, Map<String, Display>> layers = new LinkedHashMap<>();
@@ -32,7 +33,8 @@ public final class DisplayLayers implements Displays {
 	 * @param conditions read the {@code requires} of the entries' parts
 	 */
 	public DisplayLayers(@NotNull Parts parts, @NotNull Conditions conditions) {
-		this.reader = new DisplayFile(Objects.requireNonNull(parts, "parts"), Objects.requireNonNull(conditions, "conditions"));
+		this.parts = Objects.requireNonNull(parts, "parts");
+		this.reader = new DisplayFile(parts, Objects.requireNonNull(conditions, "conditions"));
 	}
 
 	@Override
@@ -69,13 +71,21 @@ public final class DisplayLayers implements Displays {
 	 * Returns the display of a translated message, with the message's values.
 	 *
 	 * @param message the message
-	 * @return its entry, or the chat alone when no file lists it
+	 * @return its entry, or the place its kind belongs in when no file lists it
 	 */
 	public @NotNull Display of(@NotNull Message message) {
 		Display display = entries.get(message.getKey());
-		if (display == null) display = Display.chat(Content.of(Message.of(message.getKey())));
+		if (display == null) display = place(message);
 
-		return display.with(message.getValues());
+		return display.framed(message).with(message.getValues());
+	}
+
+	private Display place(Message message) {
+		Content text = Content.of(Message.of(message.getKey()));
+
+		return Display.of(parts.kinds().stream()
+				.flatMap(kind -> kind.place(message.getKind(), text).stream())
+				.toList());
 	}
 
 	// The conditions a file's parts bound go with the file.

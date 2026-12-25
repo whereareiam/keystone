@@ -8,9 +8,12 @@ description = "Keystone's delivery: rendering through Semantica per recipient, d
 dependencies {
     api(projects.keystoneApi)
     api(libs.semantica.common)
+    api(libs.semantica.source.file)
     api(libs.configura)
 
     compileOnly(libs.bundles.adventure)
+
+    annotationProcessor(libs.semantica.processor)
 
     testFixturesApi(libs.bundles.adventure)
     testFixturesApi(libs.adventure.plain)

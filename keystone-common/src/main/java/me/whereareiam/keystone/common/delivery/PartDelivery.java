@@ -5,6 +5,7 @@ import me.whereareiam.keystone.Parts;
 import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.common.Platform;
 import me.whereareiam.keystone.common.render.TextRenderer;
+import me.whereareiam.keystone.model.Display;
 import me.whereareiam.keystone.type.part.Part;
 import me.whereareiam.keystone.type.part.PartKind;
 import me.whereareiam.keystone.type.part.PartKind.Outcome;
@@ -13,6 +14,7 @@ import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Value;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -61,7 +63,7 @@ final class PartDelivery {
 		Map<Part, List<Recipient>> instead = new LinkedHashMap<>();
 		Function<Viewer, Outcome> show = start(kind, part);
 		for (Recipient recipient : viewers) {
-			switch (show.apply(new RenderedViewer(recipient, rendering))) {
+			switch (show.apply(viewer(kind, recipient))) {
 				case Outcome.Shown shown -> {
 					if (shown.close() != null) sending.showing().add(shown.close());
 				}
@@ -104,10 +106,18 @@ final class PartDelivery {
 		return kind.show(kind.part().cast(part), platform::later);
 	}
 
-	private record RenderedViewer(@NotNull Recipient recipient, @NotNull TextRenderer.Rendering rendering) implements Viewer {
+	private Viewer viewer(PartKind<?, ?> kind, Recipient recipient) {
+		return new RenderedViewer(recipient, rendering, kind.framed() ? sending.display().frame().orElse(null) : null);
+	}
+
+	private record RenderedViewer(
+			@NotNull Recipient recipient,
+			@NotNull TextRenderer.Rendering rendering,
+			@Nullable Display.Frame frame
+	) implements Viewer {
 		@Override
 		public @NotNull Component text(@NotNull Content content, @NotNull Map<String, ? extends Value> values) {
-			return rendering.render(content, values, recipient);
+			return rendering.render(content, values, frame, recipient);
 		}
 	}
 }

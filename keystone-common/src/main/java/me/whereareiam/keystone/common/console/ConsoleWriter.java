@@ -10,7 +10,6 @@ import me.whereareiam.keystone.model.Display;
 import me.whereareiam.keystone.type.part.Part;
 import me.whereareiam.keystone.type.part.PartKind;
 import me.whereareiam.semantica.Content;
-import me.whereareiam.semantica.Value;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -34,13 +33,14 @@ public final class ConsoleWriter {
 	 * @param display the display with its values
 	 */
 	public void write(@NotNull Recipient console, @NotNull Display display) {
-		Map<String, Value> values = display.getValues();
-		Recipient about = display.about().orElse(null);
+		TextRenderer.Rendering rendering = renderer.start(display.getValues(), display.about().orElse(null));
 		for (Part part : display.getParts()) {
 			if (!part.getCondition().holds(console)) continue;
 
-			for (Content text : texts(parts.of(part), part)) {
-				String line = word(console, text, values, about);
+			PartKind<?, ?> kind = parts.of(part);
+			Display.Frame frame = kind.framed() ? display.frame().orElse(null) : null;
+			for (Content text : texts(kind, part)) {
+				String line = ansi.serialize(rendering.render(text, Map.of(), frame, console));
 				if (!line.isEmpty()) log(line);
 			}
 		}
@@ -55,12 +55,8 @@ public final class ConsoleWriter {
 		Recipient console = platform.console();
 
 		platform.log("");
-		for (Content line : banner.getLines()) log(word(console, line, banner.getValues(), null));
+		for (Content line : banner.getLines()) log(ansi.serialize(renderer.render(line, banner.getValues(), null, console)));
 		platform.log("");
-	}
-
-	private String word(Recipient console, Content content, Map<String, Value> values, Recipient about) {
-		return ansi.serialize(renderer.render(content, values, about, console));
 	}
 
 	private void log(String text) {

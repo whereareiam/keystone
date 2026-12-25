@@ -4,6 +4,7 @@ import me.whereareiam.keystone.type.part.ActionBar;
 import me.whereareiam.keystone.type.part.PartKind;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.MessageKind;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -44,6 +45,11 @@ public final class ActionBarKind implements PartKind<ActionBar, PartText> {
 	@Override
 	public @NotNull List<Content> texts(@NotNull ActionBar part) {
 		return List.of(part.getText());
+	}
+
+	@Override
+	public @NotNull Optional<ActionBar> place(@Nullable MessageKind kind, @NotNull Content text) {
+		return kind == MessageKind.HINT ? Optional.of(ActionBar.of(text)) : Optional.empty();
 	}
 
 	@Override

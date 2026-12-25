@@ -5,7 +5,9 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.keystone.Placeholders;
 import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.common.MessengerOptions;
+import me.whereareiam.keystone.model.Display;
 import me.whereareiam.semantica.Content;
+import me.whereareiam.semantica.Message;
 import me.whereareiam.semantica.Value;
 import me.whereareiam.semantica.common.Semantica;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
@@ -152,6 +154,28 @@ public final class TextRenderer {
 		 */
 		public @NotNull Component render(@NotNull Content content, @NotNull Recipient recipient) {
 			return render(content, Map.of(), recipient);
+		}
+
+		/**
+		 * Renders a text for a recipient in the frame of its message's kind. An empty text gets no frame.
+		 *
+		 * @param content   the text, which may reference translated messages
+		 * @param added     values this text sees besides the send's, in place of one of the same name
+		 * @param frame     the frame, or {@code null} for the text alone
+		 * @param recipient the recipient
+		 * @return the component
+		 */
+		public @NotNull Component render(
+				@NotNull Content content,
+				@NotNull Map<String, ? extends Value> added,
+				@Nullable Display.Frame frame,
+				@NotNull Recipient recipient
+		) {
+			Component text = render(content, added, recipient);
+			if (frame == null || text.equals(Component.empty())) return text;
+
+			Message framed = Frames.around(frame, new AdventureValue(text));
+			return framed == null ? text : render(Content.of(Message.of(framed.getKey())), framed.getValues(), recipient);
 		}
 
 		/**

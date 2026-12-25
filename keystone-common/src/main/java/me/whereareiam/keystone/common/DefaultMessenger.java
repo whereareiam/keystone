@@ -11,6 +11,7 @@ import me.whereareiam.keystone.common.delivery.Holding;
 import me.whereareiam.keystone.common.display.DisplayLayers;
 import me.whereareiam.keystone.common.render.AdventureValue;
 import me.whereareiam.keystone.common.part.DefaultParts;
+import me.whereareiam.keystone.common.render.Frames;
 import me.whereareiam.keystone.common.render.PlatformText;
 import me.whereareiam.keystone.common.render.TextRenderer;
 import me.whereareiam.keystone.model.Banner;
@@ -26,6 +27,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 
@@ -63,6 +65,7 @@ public final class DefaultMessenger<S, T> implements Messenger<S, T> {
 			@NotNull Function<? super S, ? extends Recipient> recipients,
 			@NotNull MessengerOptions options
 	) {
+		Frames.install(options.getSemantica());
 		TextRenderer renderer = new TextRenderer(options);
 
 		this.recipients = Objects.requireNonNull(recipients, "recipients");
@@ -98,17 +101,20 @@ public final class DefaultMessenger<S, T> implements Messenger<S, T> {
 	public @NotNull T word(@NotNull Recipient recipient, @NotNull Message message) {
 		Objects.requireNonNull(recipient, "recipient");
 
-		return text.toPlatform(renderer.render(Content.of(Message.of(message.getKey())), message.getValues(), null, recipient));
+		Display.Frame frame = Display.none().framed(message).frame().orElse(null);
+		return text.toPlatform(renderer.start(message.getValues(), null)
+				.render(Content.of(Message.of(message.getKey())), Map.of(), frame, recipient));
 	}
 
 	@Override
 	public @NotNull T word(@NotNull Recipient recipient, @NotNull Display display) {
 		Objects.requireNonNull(recipient, "recipient");
 
-		Recipient about = display.about().orElse(null);
+		TextRenderer.Rendering rendering = renderer.start(display.getValues(), display.about().orElse(null));
+		Display.Frame frame = display.frame().orElse(null);
 		List<Component> chats = new ArrayList<>();
 		for (Part part : display.getParts())
-			if (part instanceof Chat chat && chat.getCondition().holds(recipient)) chats.add(renderer.render(chat.getText(), display.getValues(), about, recipient));
+			if (part instanceof Chat chat && chat.getCondition().holds(recipient)) chats.add(rendering.render(chat.getText(), Map.of(), frame, recipient));
 
 		return text.toPlatform(Component.join(JoinConfiguration.newlines(), chats));
 	}
