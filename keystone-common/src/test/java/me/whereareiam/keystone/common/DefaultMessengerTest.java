@@ -16,6 +16,7 @@ import me.whereareiam.keystone.type.part.BossBar;
 import me.whereareiam.keystone.type.part.Chat;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.MessageKind;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
@@ -59,6 +60,53 @@ class DefaultMessengerTest {
 		messenger.send(alice, Message.of("greeting").with("player", "Alice"));
 
 		assertEquals(List.of("actionbar: Wait 3 seconds.", "chat: Hallo, Alice!"), alice.audience().shown());
+	}
+
+	@Test
+	void aKindPutsItsFrameAroundTheTextInEachLanguage() {
+		Messenger<TestRecipient, Component> messenger = TestMessenger.create(platform);
+		Message refusal = Message.of("greeting").with("player", "all").as(MessageKind.REFUSAL, "plugin.topic.guild");
+
+		messenger.send(List.of(alice, bob, platform.console()), refusal);
+		messenger.send(bob, messenger.display(refusal).with("player", "you"));
+
+		assertEquals(List.of("chat: Gilde | Hallo, all!"), alice.audience().shown());
+		assertEquals(List.of("chat: Guild | Hello, all!", "chat: Guild | Hello, you!"), bob.audience().shown());
+		assertTrue(platform.log().getFirst().contains("Guild"), platform.log()::toString);
+		assertEquals("Guild | Hello, all!", PlainTextComponentSerializer.plainText().serialize(messenger.word(bob, refusal)));
+	}
+
+	@Test
+	void aHintAndAHeadingHaveTheirPlaceAndNoFrame() {
+		Messenger<TestRecipient, Component> messenger = TestMessenger.create(platform);
+
+		messenger.send(bob, Message.of("prefix").as(MessageKind.HINT));
+		messenger.send(alice, Message.of("prefix").as(MessageKind.HEADING));
+
+		assertEquals(List.of("actionbar: [S]"), bob.audience().shown());
+		assertEquals(1, alice.audience().shown().size());
+		assertTrue(alice.audience().shown().getFirst().startsWith("title: [S]"), alice.audience().shown()::toString);
+	}
+
+	@Test
+	void aSheetStandsBetweenEmptyLines() {
+		Messenger<TestRecipient, Component> messenger = TestMessenger.create(platform);
+
+		messenger.send(bob, Message.of("greeting").with("player", "all").as(MessageKind.SHEET));
+
+		assertEquals(List.of("chat:  \nHello, all!\n "), bob.audience().shown());
+	}
+
+	@Test
+	void theFrameStaysOutOfTheActionBarOfADisplayFile() throws IOException {
+		Path file = folder.resolve("display.yml");
+		Files.writeString(file, "cooldown:\n  actionbar: true\n");
+		Messenger<TestRecipient, Component> messenger = TestMessenger.create(platform);
+		messenger.displays().add("plugin", file);
+
+		messenger.send(bob, Message.of("cooldown").with("time", 3).as(MessageKind.REFUSAL, "plugin.topic.guild"));
+
+		assertEquals(List.of("actionbar: Wait 3 seconds.", "chat: Guild | Wait 3 seconds."), bob.audience().shown().stream().sorted().toList());
 	}
 
 	@Test

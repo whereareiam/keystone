@@ -55,7 +55,7 @@ import org.bukkit.command.CommandSender;
 
 @Messages("economy")
 public interface EconomyMessages {
-	@Default("<white>Your balance is <gold>{amount, number} coins</gold>.")
+	@Default("Your balance is <number>{amount, number} coins</number>.")
 	Message balance(double amount);
 }
 
@@ -165,10 +165,48 @@ Messenger<GamePlayer, Component> messenger = PaperKeystone.messenger(plugin, pla
 messenger.send(game.getPlayers(), messages.roundStarted(round));
 ```
 
+## Say what a text is, not how it looks
+
+A message says what it is with Semantica's `@Kind` and what it is about with `@Topic`; Keystone puts the frame of that
+kind around it and shows it where that kind belongs. No text holds a prefix or a colour of its own:
+
+```java
+@Topic("economy.topic.money")
+@Kind(MessageKind.ANSWER)
+@Messages("economy")
+public interface EconomyMessages {
+	TopicMessages topic();                    // topic().money() is "Money"
+
+	@Default("You sent <number>{amount, number} coins</number> to <player>{player}</player>.")
+	Message sent(double amount, String player);          // Money | You sent 250 coins to Alice.
+
+	@Kind(MessageKind.REFUSAL)
+	@Default("You <bad>do not have</bad> <number>{amount, number} coins</number>.")
+	Message tooPoor(double amount);
+}
+```
+
+| Kind | Shown | Frame |
+| --- | --- | --- |
+| `ANSWER`, `NOTICE`, `WARNING`, `REFUSAL` | in the chat | `frame.answer` and so on: the topic, a bar, the text |
+| `SHEET` | in the chat | `frame.sheet`: an empty line above and below |
+| `HINT` | above the hotbar | none |
+| `HEADING` | as a title | none |
+| `FAREWELL` | as the reason of a disconnect, through `word` | `frame.farewell` |
+
+- The frames are messages, so a plugin's language files, or a network for every plugin at once, may write them
+  otherwise.
+- The colours of the styles, `<topic>`, `<number>` or `<bad>`, come from Semantica's palette: the network's when there
+  is one, else Minecraft's own colours. See [Named styles](https://github.com/whereareiam/semantica/tree/dev/docs/content/developers/adventure/index.md#named-styles).
+- `Messenger#word` puts a text in its frame too, so a kick reason is written like every other.
+- A message without a kind is shown as it is.
+- A library's message, which cannot know what your plugin is about, gets both from you:
+  `message.as(MessageKind.REFUSAL, "economy.topic.money")`.
+
 ## Let admins choose how a text is shown
 
-Every message goes to the chat. A display file, such as `display.yml`, lists the messages shown as more than that,
-by key; `true` stands for the message's own text, and chat stays on unless it says `false`:
+Every message goes where its kind belongs, to the chat when it has none. A display file, such as `display.yml`, lists the messages shown as more than that,
+by key; `true` stands for the message's own text, and chat stays on unless it says `false`. Only the chat has a frame:
 
 ```yaml
 economy.balance:

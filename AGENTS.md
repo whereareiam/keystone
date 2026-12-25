@@ -57,6 +57,11 @@ keystone-integration/
   (`keystone-common`'s `part/`). Delivery, the console and display files ask `Parts` for the kind and never name a
   part: no `switch` or `instanceof` over parts there. `Messenger#word(recipient, display)` alone is about `Chat`.
   `verifyParts`, part of `check`, fails one that does.
+- What a message is (`MessageKind`) and what it is about (its topic) come with the message. `render/Frames` puts the
+  frame of the kind, a text of `FrameMessages` (`frame.*`), around the rendered text of the parts whose kind is
+  `framed()`, which is the chat alone, and `DisplayLayers` puts a kind where it belongs when no display file lists the
+  key. The frame travels on the `Display`, so values added to it later still reach the text. Frames use named styles
+  only; colours are the palette's.
 - Keystone's own classes use only Adventure API that versions 4 and 5 share, so one jar serves both; the platform
   module brings `format-adventure-v4` or `-v5`. Only a platform passes Adventure on, the one it runs on; every other
   module keeps its own (`compileOnly`, never `api` or `compileOnlyApi`), so a plugin compiles against its platform's

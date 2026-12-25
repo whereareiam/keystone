@@ -3,6 +3,7 @@ package me.whereareiam.keystone.type.part;
 import me.whereareiam.keystone.Recipient;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.MessageKind;
 import me.whereareiam.semantica.Value;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
@@ -95,6 +96,28 @@ public interface PartKind<P extends Part, D> {
 	 */
 	default @NotNull List<Content> texts(@NotNull P part) {
 		return List.of();
+	}
+
+	/**
+	 * Returns the part that shows a message no display file lists. The message's kind says where it belongs: a hint
+	 * above the hotbar, a heading as a title, any other in the chat.
+	 *
+	 * @param kind what the message is to its reader, or {@code null} when it does not say
+	 * @param text the message's text
+	 * @return the part, or empty when such a message is not this kind of part's to show
+	 */
+	default @NotNull Optional<P> place(@Nullable MessageKind kind, @NotNull Content text) {
+		return Optional.empty();
+	}
+
+	/**
+	 * Returns whether the texts of its parts stand in the frame of their message's kind, with what the message is about.
+	 * That is right where lines of many sources follow one another, such as the chat.
+	 *
+	 * @return {@code true} for framed texts
+	 */
+	default boolean framed() {
+		return false;
 	}
 
 	/**

@@ -4,6 +4,7 @@ import me.whereareiam.keystone.type.part.PartKind;
 import me.whereareiam.keystone.type.part.Title;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.MessageKind;
 import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -46,6 +47,11 @@ public final class TitleKind implements PartKind<Title, TitleDocument> {
 		if (part.getSubtitle().getSource().isEmpty()) return List.of(part.getTitle());
 
 		return List.of(part.getTitle(), part.getSubtitle());
+	}
+
+	@Override
+	public @NotNull Optional<Title> place(@Nullable MessageKind kind, @NotNull Content text) {
+		return kind == MessageKind.HEADING ? Optional.of(Title.of(text)) : Optional.empty();
 	}
 
 	@Override

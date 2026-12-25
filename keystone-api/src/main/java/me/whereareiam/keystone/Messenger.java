@@ -31,7 +31,9 @@ import org.jetbrains.annotations.NotNull;
  */
 public interface Messenger<S, T> {
 	/**
-	 * Sends a translated message, shown as its entry in the displays says, or in the chat when it has none.
+	 * Sends a translated message, shown as its entry in the displays says. Without one its
+	 * {@linkplain Message#getKind() kind} picks the place: a hint the action bar, a heading the title, any other the
+	 * chat, where the frame of its kind stands around it.
 	 *
 	 * @param sender  the receiver
 	 * @param message the message with its values
@@ -73,7 +75,7 @@ public interface Messenger<S, T> {
 	 * Words a translated message for a recipient without showing it, for a text the plugin hands to the platform
 	 * itself, such as the reason a player is disconnected or refused while logging in. It is resolved in the
 	 * recipient's languages, its text placeholders filled and its tags read with the plugin's tag policy, as a chat
-	 * part is; the displays play no part, and nothing is held.
+	 * part is, inside the frame of its kind; the displays play no part, and nothing is held.
 	 * <pre>{@code
 	 * Component reason = messenger.word(messenger.recipient(player), messages.maintenance());
 	 * }</pre>

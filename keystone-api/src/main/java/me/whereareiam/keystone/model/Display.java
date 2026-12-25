@@ -12,6 +12,7 @@ import me.whereareiam.keystone.type.part.Chat;
 import me.whereareiam.keystone.type.part.Part;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
+import me.whereareiam.semantica.MessageKind;
 import me.whereareiam.semantica.Value;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -53,12 +54,14 @@ import java.util.Optional;
 @EqualsAndHashCode
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 public final class Display {
-	private static final Display NONE = new Display(List.of(), Map.of(), null);
+	private static final Display NONE = new Display(List.of(), Map.of(), null, null);
 
 	private final List<Part> parts;
 	private final Map<String, Value> values;
 	@Getter(AccessLevel.NONE)
 	private final @Nullable Recipient about;
+	@Getter(AccessLevel.NONE)
+	private final @Nullable Frame frame;
 
 	/**
 	 * Returns a display that shows nothing.
@@ -86,7 +89,7 @@ public final class Display {
 	 * @return the display
 	 */
 	public static @NotNull Display of(@NotNull List<? extends Part> parts) {
-		return new Display(List.copyOf(parts), Map.of(), null);
+		return new Display(List.copyOf(parts), Map.of(), null, null);
 	}
 
 	/**
@@ -197,7 +200,7 @@ public final class Display {
 		Map<String, Value> copy = new LinkedHashMap<>(this.values);
 		values.forEach((name, value) -> copy.put(Objects.requireNonNull(name, "name"), Objects.requireNonNull(value, name)));
 
-		return new Display(parts, Collections.unmodifiableMap(copy), about);
+		return new Display(parts, Collections.unmodifiableMap(copy), about, frame);
 	}
 
 	/**
@@ -208,7 +211,28 @@ public final class Display {
 	 * @return a new display
 	 */
 	public @NotNull Display about(@NotNull Recipient about) {
-		return new Display(parts, values, Objects.requireNonNull(about, "about"));
+		return new Display(parts, values, Objects.requireNonNull(about, "about"), frame);
+	}
+
+	/**
+	 * Returns this display in the frame of a message's kind, which stands around the parts that have one, such as the
+	 * chat. A message without a kind has no frame.
+	 *
+	 * @param message the message
+	 * @return a new display
+	 */
+	public @NotNull Display framed(@NotNull Message message) {
+		Frame of = message.getKind() == null ? null : new Frame(message.getKind(), message.getTopic());
+		return new Display(parts, values, about, of);
+	}
+
+	/**
+	 * Returns the frame around its parts.
+	 *
+	 * @return the frame, or empty when its texts are shown as they are
+	 */
+	public @NotNull Optional<Frame> frame() {
+		return Optional.ofNullable(frame);
 	}
 
 	/**
@@ -235,5 +259,14 @@ public final class Display {
 	 */
 	public boolean isEmpty() {
 		return parts.isEmpty();
+	}
+
+	/**
+	 * What the frame around a text says.
+	 *
+	 * @param kind  what the message is to its reader
+	 * @param topic the key of the text that says what it is about, or {@code null} for a kind that names no topic
+	 */
+	public record Frame(@NotNull MessageKind kind, @Nullable String topic) {
 	}
 }
