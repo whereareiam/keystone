@@ -46,7 +46,7 @@ placeholderapi = "2.12.3"
 papiproxybridge = "1.8.4"
 # 3.2 needs Java 25.
 miniplaceholders = "3.1.0"
-intercept = "dev-2210051"
+intercept = "0.0.1-dev.160+1d245be"
 conditia = "0.0.1-dev.22+e576253"
 
 [libraries]
