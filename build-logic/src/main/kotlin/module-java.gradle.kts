@@ -35,6 +35,9 @@ dependencies {
 
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
+    // Semantica's processor reads the arguments of a default by the methods' parameter names. An incremental build hands
+    // it the interfaces it does not recompile as class files, and only -parameters keeps the names there.
+    options.compilerArgs.add("-parameters")
 }
 
 // A Java module name of its own, such as me.whereareiam.keystone.platform.common, so that a NeoForge mod can nest the
