@@ -90,7 +90,7 @@ public final class TextRenderer {
 		return start(values, about).render(content, recipient);
 	}
 
-	// A component a display carries becomes the value the platform's Adventure renders.
+	// A component a display carries, also inside other values, becomes the value the platform's Adventure renders.
 	private Map<String, Value> exchange(Map<String, ? extends Value> values) {
 		Map<String, Value> exchanged = new LinkedHashMap<>();
 		values.forEach((name, value) -> exchanged.put(name, exchange(value)));
@@ -101,6 +101,7 @@ public final class TextRenderer {
 	private Value exchange(Value value) {
 		return switch (value) {
 			case AdventureValue component -> format.component(component.component());
+			case Value.Nested nested -> Value.nested(nested.value().with(exchange(nested.value().getValues())));
 			case Value.Joined joined -> Value.joined(joined.values().stream().map(this::exchange).toList());
 			case Value.Linked linked -> Value.linked(exchange(linked.content()), linked.link());
 			default -> value;

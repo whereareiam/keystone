@@ -29,6 +29,7 @@ import java.util.function.UnaryOperator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TextRendererTest {
 	private final Recipient german = TestRecipient.player("Alice", Locale.GERMAN);
@@ -90,6 +91,21 @@ class TextRendererTest {
 
 		assertEquals("Back to Lobby", plain(rendered));
 		assertEquals(List.of(ClickEvent.runCommand("/lobby")), clicks(rendered));
+	}
+
+	@Test
+	void aComponentKeepsItsStyleAndClickInsideNestedMessages() {
+		Component eve = Component.text("Eve", NamedTextColor.RED).clickEvent(ClickEvent.runCommand("/profile Eve"));
+		Message greeting = Message.of("greeting").with("player", new AdventureValue(eve));
+		Message outer = Message.of("greeting").with("player", greeting);
+
+		Component once = renderer().render(Content.of("{text}"), Map.of("text", Value.nested(greeting)), null, english);
+		Component twice = renderer().render(Content.of("{text}"), Map.of("text", Value.nested(outer)), null, english);
+
+		assertEquals("Hello, Eve!", plain(once));
+		assertTrue(once.contains(eve, Component.EQUALS));
+		assertEquals("Hello, Hello, Eve!!", plain(twice));
+		assertTrue(twice.contains(eve, Component.EQUALS));
 	}
 
 	@Test
