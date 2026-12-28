@@ -3,6 +3,7 @@ package me.whereareiam.keystone.platform.bungeecord;
 import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.common.fixture.RecordingAudience;
 import net.kyori.adventure.platform.bungeecord.BungeeAudiences;
+import net.kyori.adventure.text.flattener.ComponentFlattener;
 import net.md_5.bungee.api.CommandSender;
 import net.md_5.bungee.api.ProxyServer;
 import net.md_5.bungee.api.connection.ProxiedPlayer;
@@ -95,5 +96,13 @@ class BungeeKeystoneTest {
 		assertTrue(builder.present("papiproxybridge"));
 		assertFalse(builder.present("Intercept"));
 		assertEquals(1, builder.integrations().size());
+	}
+
+	@Test
+	void theConsoleWordsTextsAsThePluginsAudiencesDo() {
+		ComponentFlattener flattener = ComponentFlattener.textOnly();
+		when(audiences.flattener()).thenReturn(flattener);
+
+		assertSame(flattener, platform.flattener());
 	}
 }

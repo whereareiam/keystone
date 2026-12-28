@@ -4,6 +4,7 @@ import com.velocitypowered.api.proxy.ProxyServer;
 import lombok.RequiredArgsConstructor;
 import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.common.Platform;
+import net.kyori.adventure.text.flattener.ComponentFlattener;
 import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 
@@ -27,6 +28,11 @@ final class VelocityPlatform implements Platform {
 	@Override
 	public void log(@NotNull String line) {
 		logger.info(line);
+	}
+
+	@Override
+	public @NotNull ComponentFlattener flattener() {
+		return VelocityTranslations.FLATTENER;
 	}
 
 	@Override

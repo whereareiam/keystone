@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.common.Platform;
 import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
+import net.kyori.adventure.text.flattener.ComponentFlattener;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 import org.jetbrains.annotations.NotNull;
@@ -46,6 +47,11 @@ final class NeoForgePlatform implements Platform {
 	@Override
 	public void log(@NotNull String line) {
 		logger.info(line);
+	}
+
+	@Override
+	public @NotNull ComponentFlattener flattener() {
+		return audiences.apply(running()).flattener();
 	}
 
 	@Override
