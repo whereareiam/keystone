@@ -17,7 +17,7 @@ configura = "3.0.0-dev.11+7f2f326"
 
 # platforms
 spigot = "1.21.11-R0.1-SNAPSHOT"
-paper = "1.21.11-R0.1-SNAPSHOT"
+paper = "26.3.build.277-stable"
 velocity = "3.5.1"
 bungeecord = "1.21-R0.4"
 adventure-platform = "4.4.1"
