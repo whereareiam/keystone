@@ -15,6 +15,7 @@ import me.whereareiam.keystone.common.integration.Integration;
 import me.whereareiam.keystone.common.render.AdventureFormat;
 import me.whereareiam.keystone.common.render.PlatformText;
 import me.whereareiam.semantica.common.Semantica;
+import me.whereareiam.semantica.format.adventure.Palette;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -52,6 +53,7 @@ public abstract class MessengerBuilder<S, T, B extends MessengerBuilder<S, T, B>
 	private final PlaceholderOptions placeholders = new PlaceholderOptions(disabled);
 	private @Nullable Semantica semantica;
 	private TagPolicy policy = TagPolicy.defaults();
+	private Palette palette = Palette.defaults();
 	private Predicate<Recipient> hold = recipient -> false;
 	private Conditions conditions = Conditions.NONE;
 
@@ -74,6 +76,18 @@ public abstract class MessengerBuilder<S, T, B extends MessengerBuilder<S, T, B>
 	 */
 	public @NotNull B policy(@NotNull TagPolicy policy) {
 		this.policy = Objects.requireNonNull(policy, "policy");
+		return self();
+	}
+
+	/**
+	 * Sets how the named styles, such as {@code <name>}, look while no network has a palette, which wins over this one;
+	 * {@link Palette#defaults()} when not set.
+	 *
+	 * @param palette the plugin's own looks
+	 * @return this builder
+	 */
+	public @NotNull B palette(@NotNull Palette palette) {
+		this.palette = Objects.requireNonNull(palette, "palette");
 		return self();
 	}
 
@@ -137,6 +151,7 @@ public abstract class MessengerBuilder<S, T, B extends MessengerBuilder<S, T, B>
 				.semantica(semantica)
 				.format(format())
 				.policy(policy)
+				.palette(palette)
 				.fallback(languages.fallback() != null ? languages.fallback() : semantica.getDefaultLocale())
 				.clientLanguage(languages.clientLanguage())
 				.hold(hold)

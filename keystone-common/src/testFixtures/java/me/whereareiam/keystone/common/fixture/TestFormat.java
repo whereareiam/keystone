@@ -3,6 +3,7 @@ package me.whereareiam.keystone.common.fixture;
 import me.whereareiam.keystone.common.render.AdventureFormat;
 import me.whereareiam.semantica.Authority;
 import me.whereareiam.semantica.Value;
+import me.whereareiam.semantica.format.adventure.Palette;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import me.whereareiam.semantica.format.adventure.v5.AdventureRenderer;
 import me.whereareiam.semantica.format.adventure.v5.AdventureTags;
@@ -24,12 +25,13 @@ public class TestFormat implements AdventureFormat {
 	@Override
 	public @NotNull Component render(
 			@NotNull TagPolicy policy,
+			@NotNull Palette palette,
 			@NotNull ResolvedMessage message,
 			@NotNull UnaryOperator<String> text,
 			@NotNull List<TagResolver> tags
 	) {
 		Rendering rendering = Rendering.builder().text(text).tags(tags.toArray(TagResolver[]::new)).build();
-		return AdventureRenderer.of(policy).render(message, rendering);
+		return AdventureRenderer.following(policy, palette).render(message, rendering);
 	}
 
 	@Override

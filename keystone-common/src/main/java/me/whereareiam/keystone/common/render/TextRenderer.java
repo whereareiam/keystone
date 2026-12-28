@@ -10,6 +10,7 @@ import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
 import me.whereareiam.semantica.Value;
 import me.whereareiam.semantica.common.Semantica;
+import me.whereareiam.semantica.format.adventure.Palette;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import me.whereareiam.semantica.message.ResolvedMessage;
 import net.kyori.adventure.text.Component;
@@ -37,6 +38,7 @@ public final class TextRenderer {
 	private final Semantica semantica;
 	private final AdventureFormat format;
 	private final TagPolicy policy;
+	private final Palette palette;
 	private final LanguageChain languages;
 	private final List<Placeholders.Text> texts = new ArrayList<>();
 	private final List<Placeholders.Tags> tags = new ArrayList<>();
@@ -50,6 +52,7 @@ public final class TextRenderer {
 		this.semantica = options.getSemantica();
 		this.format = options.getFormat();
 		this.policy = options.getPolicy();
+		this.palette = options.getPalette();
 		this.languages = new LanguageChain(options.getResolvers(), options.isClientLanguage(), options.getFallback());
 
 		for (Placeholders placeholders : options.getPlaceholders()) {
@@ -196,7 +199,7 @@ public final class TextRenderer {
 			ResolvedMessage message = resolved.computeIfAbsent(source, text -> semantica.resolve(text.content(), text.values(), text.languages()));
 			ResolvedMessage filled = fill(message, about != null ? about : recipient);
 
-			return rendered.computeIfAbsent(filled, shown -> format.render(policy, shown, UnaryOperator.identity(), resolvers));
+			return rendered.computeIfAbsent(filled, shown -> format.render(policy, palette, shown, UnaryOperator.identity(), resolvers));
 		}
 
 		private Map<String, Value> with(Map<String, ? extends Value> added) {
