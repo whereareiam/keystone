@@ -2,6 +2,7 @@ package me.whereareiam.keystone.platform.bukkit;
 
 import me.whereareiam.keystone.common.fixture.RecordingAudience;
 import net.kyori.adventure.platform.bukkit.BukkitAudiences;
+import net.kyori.adventure.text.flattener.ComponentFlattener;
 import org.bukkit.Server;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -43,5 +44,13 @@ class BukkitAudiencePlatformTest {
 
 		verify(scheduler).runTaskLater(plugin, task, 3L);
 		verify(scheduler).runTaskLater(plugin, task, 1L);
+	}
+
+	@Test
+	void theConsoleWordsTextsAsThePluginsAudiencesDo() {
+		ComponentFlattener flattener = ComponentFlattener.textOnly();
+		when(audiences.flattener()).thenReturn(flattener);
+
+		assertSame(flattener, platform.flattener());
 	}
 }

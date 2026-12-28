@@ -10,6 +10,7 @@ import me.whereareiam.keystone.model.Display;
 import me.whereareiam.keystone.type.part.Part;
 import me.whereareiam.keystone.type.part.PartKind;
 import me.whereareiam.semantica.Content;
+import net.kyori.adventure.text.Component;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
@@ -40,7 +41,7 @@ public final class ConsoleWriter {
 			PartKind<?, ?> kind = parts.of(part);
 			Display.Frame frame = kind.framed() ? display.frame().orElse(null) : null;
 			for (Content text : texts(kind, part)) {
-				String line = ansi.serialize(rendering.render(text, Map.of(), frame, console));
+				String line = word(rendering.render(text, Map.of(), frame, console));
 				if (!line.isEmpty()) log(line);
 			}
 		}
@@ -55,8 +56,12 @@ public final class ConsoleWriter {
 		Recipient console = platform.console();
 
 		platform.log("");
-		for (Content line : banner.getLines()) log(ansi.serialize(renderer.render(line, banner.getValues(), null, console)));
+		for (Content line : banner.getLines()) log(word(renderer.render(line, banner.getValues(), null, console)));
 		platform.log("");
+	}
+
+	private String word(Component text) {
+		return ansi.serialize(text, platform.flattener());
 	}
 
 	private void log(String text) {

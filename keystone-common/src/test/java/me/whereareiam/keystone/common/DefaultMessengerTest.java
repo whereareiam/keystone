@@ -123,6 +123,15 @@ class DefaultMessengerTest {
 	}
 
 	@Test
+	void theConsoleReadsTheWordsThePlatformHasForAText() {
+		Messenger<TestRecipient, Component> messenger = TestMessenger.create(platform);
+
+		messenger.send(platform.console(), Display.chat(Content.of("Broke {block}")).with("block", messenger.value(Component.translatable("block.stone"))));
+
+		assertEquals(List.of("Broke Stone"), platform.log());
+	}
+
+	@Test
 	void sendsToSeveralSendersEachInTheirLanguage() {
 		Messenger<TestRecipient, Component> messenger = TestMessenger.create(platform);
 

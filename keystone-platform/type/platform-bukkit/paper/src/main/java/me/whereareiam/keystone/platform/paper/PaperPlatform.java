@@ -1,7 +1,9 @@
 package me.whereareiam.keystone.platform.paper;
 
+import io.papermc.paper.text.PaperComponents;
 import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.platform.bukkit.common.BukkitPlatform;
+import net.kyori.adventure.text.flattener.ComponentFlattener;
 import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
@@ -20,6 +22,11 @@ final class PaperPlatform extends BukkitPlatform {
 	@Override
 	public @NotNull Recipient recipient(@NotNull CommandSender sender) {
 		return new PaperRecipient(sender);
+	}
+
+	@Override
+	public @NotNull ComponentFlattener flattener() {
+		return PaperComponents.flattener();
 	}
 
 	@Override

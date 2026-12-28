@@ -3,6 +3,7 @@ package me.whereareiam.keystone.platform.bukkit;
 import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.platform.bukkit.common.BukkitPlatform;
 import net.kyori.adventure.platform.bukkit.BukkitAudiences;
+import net.kyori.adventure.text.flattener.ComponentFlattener;
 import org.bukkit.command.CommandSender;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
@@ -26,6 +27,11 @@ final class BukkitAudiencePlatform extends BukkitPlatform {
 	@Override
 	public @NotNull Recipient recipient(@NotNull CommandSender sender) {
 		return new BukkitRecipient(sender, audiences.sender(sender));
+	}
+
+	@Override
+	public @NotNull ComponentFlattener flattener() {
+		return audiences.flattener();
 	}
 
 	@Override

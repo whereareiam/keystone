@@ -46,8 +46,8 @@ keystone-integration/
 - What a player is not shown now is kept in one of two ways: the builder's `hold` rule keeps whole texts until
   `release`, and a part waits until `retry` when its recipient does not see its kind (`Recipient#sees`) or the kind
   answers `notYet`. Closing a `Showing` drops both, except waiting parts of a kind that `staysWhenClosed`, as chat does.
-- `keystone-common` holds the logic; a platform only adapts it through `Platform` (console, log, later tasks) and
-  its `Recipient`s, picks Semantica's Adventure format through `render/AdventureFormat`, and names its own text type
+- `keystone-common` holds the logic; a platform only adapts it through `Platform` (console, log,
+  the flattener that words translatable components for the console, later tasks) and its `Recipient`s, picks Semantica's Adventure format through `render/AdventureFormat`, and names its own text type
   through `render/PlatformText`: a messenger is `Messenger<S, T>` and a markup `Markup<T>`, so what Keystone hands a
   plugin, and takes from it, is the text it works in (Adventure's `Component`; on NeoForge the one the mod names,
   `NeoForgeText`), never a conversion the plugin makes. A display is read through classes Jackson binds (`configura/DisplayDocument` and the

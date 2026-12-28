@@ -501,8 +501,10 @@ A colour ends the colours and decorations before it, as in the vanilla client.
 
 ## The console and the start banner
 
-Texts sent to the console are written to the plugin's log with ANSI colours, in the fallback language. A banner
-prints its lines between empty lines:
+Texts sent to the console are written to the plugin's log with ANSI colours, in the fallback language. A
+translatable component, such as a block's name, is written in the words the server has for it, else its fallback, else
+its key. Velocity knows few of the game's texts, and on Bukkit and BungeeCord an unknown text is written as its key even
+when it has a fallback, since adventure-platform leaves the fallback out. A banner prints its lines between empty lines:
 
 ```java
 messenger.print(Banner.of(

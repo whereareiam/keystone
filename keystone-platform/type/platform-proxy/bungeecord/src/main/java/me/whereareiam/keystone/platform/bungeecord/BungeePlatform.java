@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.common.Platform;
 import net.kyori.adventure.platform.bungeecord.BungeeAudiences;
+import net.kyori.adventure.text.flattener.ComponentFlattener;
 import net.md_5.bungee.api.CommandSender;
 import net.md_5.bungee.api.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
@@ -41,6 +42,11 @@ final class BungeePlatform implements Platform {
 	@Override
 	public void log(@NotNull String line) {
 		plugin.getLogger().info(line);
+	}
+
+	@Override
+	public @NotNull ComponentFlattener flattener() {
+		return audiences.flattener();
 	}
 
 	@Override

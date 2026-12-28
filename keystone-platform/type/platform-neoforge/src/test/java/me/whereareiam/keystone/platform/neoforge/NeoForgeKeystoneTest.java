@@ -7,6 +7,7 @@ import me.whereareiam.keystone.integration.intercept.InterceptIntegration;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.platform.modcommon.AdventureCommandSourceStack;
 import net.kyori.adventure.platform.modcommon.MinecraftServerAudiences;
+import net.kyori.adventure.text.flattener.ComponentFlattener;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -151,5 +152,13 @@ class NeoForgeKeystoneTest {
 		assertEquals(Optional.of(Locale.GERMANY), recipient.clientLanguage());
 		assertSame(Audience.empty(), recipient.audience());
 		assertFalse(recipient.isConsole());
+	}
+
+	@Test
+	void theConsoleWordsTextsAsTheServersAudiencesDo() {
+		ComponentFlattener flattener = ComponentFlattener.textOnly();
+		when(audiences.flattener()).thenReturn(flattener);
+
+		assertSame(flattener, platform.flattener());
 	}
 }

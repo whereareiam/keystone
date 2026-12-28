@@ -34,11 +34,12 @@ public final class AnsiSerializer {
 	 * Writes a component.
 	 *
 	 * @param component the component
+	 * @param flattener how the platform words the component's parts, such as a translatable one
 	 * @return its text with ANSI escape codes, ending with a reset when it has any
 	 */
-	public @NotNull String serialize(@NotNull Component component) {
+	public @NotNull String serialize(@NotNull Component component, @NotNull ComponentFlattener flattener) {
 		Writer writer = new Writer();
-		ComponentFlattener.basic().flatten(component, writer);
+		flattener.flatten(component, writer);
 
 		return writer.finish();
 	}

@@ -1,10 +1,12 @@
 package me.whereareiam.keystone.platform.paper;
 
+import io.papermc.paper.text.PaperComponents;
 import io.papermc.paper.threadedregions.scheduler.AsyncScheduler;
 import me.whereareiam.keystone.Messenger;
 import me.whereareiam.keystone.common.fixture.TestSemantica;
 import me.whereareiam.semantica.Message;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.flattener.ComponentFlattener;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Server;
 import org.bukkit.command.CommandSender;
@@ -13,6 +15,7 @@ import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.MockedStatic;
 
 import java.time.Duration;
 import java.util.Locale;
@@ -20,9 +23,11 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -60,5 +65,15 @@ class PaperKeystoneTest {
 		});
 
 		verify(scheduler).runDelayed(eq(plugin), any(), eq(2000L), eq(TimeUnit.MILLISECONDS));
+	}
+
+	@Test
+	void theConsoleWordsTextsAsPaperDoes() {
+		ComponentFlattener flattener = ComponentFlattener.textOnly();
+		try (MockedStatic<PaperComponents> paper = mockStatic(PaperComponents.class)) {
+			paper.when(PaperComponents::flattener).thenReturn(flattener);
+
+			assertSame(flattener, new PaperPlatform(plugin).flattener());
+		}
 	}
 }

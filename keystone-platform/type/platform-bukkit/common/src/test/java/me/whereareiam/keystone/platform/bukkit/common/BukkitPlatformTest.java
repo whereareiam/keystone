@@ -2,6 +2,7 @@ package me.whereareiam.keystone.platform.bukkit.common;
 
 import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.common.fixture.RecordingAudience;
+import net.kyori.adventure.text.flattener.ComponentFlattener;
 import org.bukkit.Server;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.ConsoleCommandSender;
@@ -100,6 +101,11 @@ class BukkitPlatformTest {
 					return sender instanceof ConsoleCommandSender;
 				}
 			};
+		}
+
+		@Override
+		public @NotNull ComponentFlattener flattener() {
+			return ComponentFlattener.basic();
 		}
 
 		@Override
