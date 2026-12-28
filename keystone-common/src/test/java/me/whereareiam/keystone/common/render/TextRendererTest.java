@@ -10,6 +10,7 @@ import me.whereareiam.semantica.Authority;
 import me.whereareiam.semantica.Content;
 import me.whereareiam.semantica.Message;
 import me.whereareiam.semantica.Value;
+import me.whereareiam.semantica.format.adventure.Palette;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import me.whereareiam.semantica.message.ResolvedMessage;
 import net.kyori.adventure.text.Component;
@@ -187,12 +188,13 @@ class TextRendererTest {
 		@Override
 		public @NotNull Component render(
 				@NotNull TagPolicy policy,
+				@NotNull Palette palette,
 				@NotNull ResolvedMessage message,
 				@NotNull UnaryOperator<String> text,
 				@NotNull List<TagResolver> tags
 		) {
 			renders++;
-			return super.render(policy, message, text, new ArrayList<>(tags));
+			return super.render(policy, palette, message, text, new ArrayList<>(tags));
 		}
 	}
 }

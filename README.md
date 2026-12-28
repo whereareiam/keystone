@@ -197,7 +197,7 @@ public interface EconomyMessages {
 - The frames are messages, so a plugin's language files, or a network for every plugin at once, may write them
   otherwise.
 - The colours of the styles, `<topic>`, `<number>` or `<bad>`, come from Semantica's palette: the network's when there
-  is one, else Minecraft's own colours. See [Named styles](https://github.com/whereareiam/semantica/tree/dev/docs/content/developers/adventure/index.md#named-styles).
+  is one, else what the plugin gives its messenger with `palette(...)`, else Minecraft's own colours. See [Named styles](https://github.com/whereareiam/semantica/tree/dev/docs/content/developers/adventure/index.md#named-styles).
 - `Messenger#word` puts a text in its frame too, so a kick reason is written like every other.
 - A message without a kind is shown as it is.
 - A library's message, which cannot know what your plugin is about, gets both from you:

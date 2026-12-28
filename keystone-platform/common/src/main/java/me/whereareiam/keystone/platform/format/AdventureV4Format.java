@@ -3,6 +3,7 @@ package me.whereareiam.keystone.platform.format;
 import me.whereareiam.keystone.common.render.AdventureFormat;
 import me.whereareiam.semantica.Authority;
 import me.whereareiam.semantica.Value;
+import me.whereareiam.semantica.format.adventure.Palette;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import me.whereareiam.semantica.format.adventure.v4.AdventureAuthority;
 import me.whereareiam.semantica.format.adventure.v4.AdventureRenderer;
@@ -21,15 +22,17 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.UnaryOperator;
 
 /**
- * Semantica's format for Adventure 4, {@code format-adventure-v4}. It keeps one renderer and one reader per tag policy.
+ * Semantica's format for Adventure 4, {@code format-adventure-v4}. It keeps one renderer per tag policy and
+ * palette, and one reader per tag policy.
  */
 public final class AdventureV4Format implements AdventureFormat {
-	private final Map<TagPolicy, AdventureRenderer> renderers = new ConcurrentHashMap<>();
+	private final Map<Looks, AdventureRenderer> renderers = new ConcurrentHashMap<>();
 	private final Map<TagPolicy, MiniMessage> readers = new ConcurrentHashMap<>();
 
 	@Override
 	public @NotNull Component render(
 			@NotNull TagPolicy policy,
+			@NotNull Palette palette,
 			@NotNull ResolvedMessage message,
 			@NotNull UnaryOperator<String> text,
 			@NotNull List<TagResolver> tags
@@ -39,7 +42,7 @@ public final class AdventureV4Format implements AdventureFormat {
 				.tags(tags.toArray(TagResolver[]::new))
 				.build();
 
-		return renderers.computeIfAbsent(policy, AdventureRenderer::of).render(message, rendering);
+		return renderers.computeIfAbsent(new Looks(policy, palette), Looks::renderer).render(message, rendering);
 	}
 
 	@Override
@@ -61,5 +64,11 @@ public final class AdventureV4Format implements AdventureFormat {
 		return MiniMessage.builder()
 				.tags(AdventureTags.INSTANCE.resolver(policy))
 				.build();
+	}
+
+	private record Looks(TagPolicy policy, Palette palette) {
+		private AdventureRenderer renderer() {
+			return AdventureRenderer.following(policy, palette);
+		}
 	}
 }

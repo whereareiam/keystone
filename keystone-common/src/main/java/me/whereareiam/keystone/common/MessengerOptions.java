@@ -10,6 +10,7 @@ import me.whereareiam.keystone.Recipient;
 import me.whereareiam.keystone.common.configura.Conditions;
 import me.whereareiam.keystone.common.render.AdventureFormat;
 import me.whereareiam.semantica.common.Semantica;
+import me.whereareiam.semantica.format.adventure.Palette;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 
 import java.util.List;
@@ -39,6 +40,13 @@ public final class MessengerOptions {
 	 */
 	@NonNull
 	private final TagPolicy policy;
+
+	/**
+	 * How the named styles look while no network has a palette.
+	 */
+	@NonNull
+	@Builder.Default
+	private final Palette palette = Palette.defaults();
 
 	/**
 	 * The language after every other, of the console too.

@@ -2,6 +2,7 @@ package me.whereareiam.keystone.common.render;
 
 import me.whereareiam.semantica.Authority;
 import me.whereareiam.semantica.Value;
+import me.whereareiam.semantica.format.adventure.Palette;
 import me.whereareiam.semantica.format.adventure.TagPolicy;
 import me.whereareiam.semantica.message.ResolvedMessage;
 import net.kyori.adventure.text.Component;
@@ -20,6 +21,7 @@ public interface AdventureFormat {
 	 * Renders a resolved message with the tags a policy allows.
 	 *
 	 * @param policy  the tags its literal parts may use
+	 * @param palette how the named styles look while no network has a palette
 	 * @param message the message
 	 * @param text    applied to each literal part before it is read, such as text placeholders
 	 * @param tags    further tags for literal parts, such as tag placeholders
@@ -27,6 +29,7 @@ public interface AdventureFormat {
 	 */
 	@NotNull Component render(
 			@NotNull TagPolicy policy,
+			@NotNull Palette palette,
 			@NotNull ResolvedMessage message,
 			@NotNull UnaryOperator<String> text,
 			@NotNull List<TagResolver> tags
