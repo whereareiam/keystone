@@ -18,7 +18,7 @@ configura = "3.0.0-dev.11+7f2f326"
 # platforms
 spigot = "1.21.11-R0.1-SNAPSHOT"
 paper = "1.21.11-R0.1-SNAPSHOT"
-velocity = "3.5.1"
+velocity = "4.4.1"
 bungeecord = "1.21-R0.4"
 adventure-platform = "4.4.1"
 # Keystone's NeoForge platform, one line per Minecraft version (the folders of keystone-platform/type/platform-neoforge/):
